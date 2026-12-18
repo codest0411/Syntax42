@@ -1,0 +1,1 @@
+MACHINE Score CONSTANTS points PROPERTIES points = 42 END
