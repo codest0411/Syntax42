@@ -1,0 +1,1 @@
+interface IScore { int readScore(); }
