@@ -1,0 +1,1 @@
+SELECT points FROM scores;
