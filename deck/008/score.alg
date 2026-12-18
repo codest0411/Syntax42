@@ -1,0 +1,1 @@
+begin print((6 * 7)) end
