@@ -1,0 +1,2 @@
+*** Variables ***
+${SCORE}    42

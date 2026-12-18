@@ -1,0 +1,2 @@
+%Module game
+int score();

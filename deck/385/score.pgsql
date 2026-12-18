@@ -1,0 +1,1 @@
+DO $$ BEGIN RAISE NOTICE '%', 6 * 7; END $$;

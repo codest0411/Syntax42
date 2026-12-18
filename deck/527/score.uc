@@ -1,0 +1,1 @@
+const Score = 42;

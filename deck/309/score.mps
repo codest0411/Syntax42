@@ -1,0 +1,6 @@
+NAME SCORE
+ROWS
+ N  POINTS
+COLUMNS
+    X         POINTS    1
+ENDATA

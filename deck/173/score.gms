@@ -1,0 +1,1 @@
+Scalar score /42/;

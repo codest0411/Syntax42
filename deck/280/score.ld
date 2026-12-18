@@ -1,0 +1,1 @@
+SECTIONS { score = 42; }

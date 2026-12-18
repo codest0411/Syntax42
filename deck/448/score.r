@@ -1,0 +1,1 @@
+#define SCORE 42

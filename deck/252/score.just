@@ -1,0 +1,2 @@
+score:
+    @echo 42

@@ -1,0 +1,1 @@
+PARAMETER { score = 42 }

@@ -1,0 +1,3 @@
+command /score:
+    trigger:
+        send "42" to player

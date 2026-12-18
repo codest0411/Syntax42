@@ -1,0 +1,3 @@
+DECO 42,i
+STOP
+.END

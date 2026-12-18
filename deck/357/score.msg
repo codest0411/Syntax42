@@ -1,0 +1,1 @@
+message Score { int points; }

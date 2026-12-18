@@ -1,0 +1,1 @@
+EXEC SQL SELECT 6 * 7 INTO :score FROM dual;
