@@ -1,0 +1,1 @@
+score: INTEGER = 42
