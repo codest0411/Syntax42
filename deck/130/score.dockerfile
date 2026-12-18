@@ -1,0 +1,2 @@
+FROM scratch
+ENV SCORE=42
