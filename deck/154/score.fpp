@@ -1,0 +1,1 @@
+constant score = 42
