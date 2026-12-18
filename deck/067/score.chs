@@ -1,0 +1,1 @@
+type Score = {#type int#}
