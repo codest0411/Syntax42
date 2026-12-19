@@ -34,15 +34,25 @@ assert.ok(appCode.includes("visibilitychange"), "The quiz timer should pause whe
 assert.ok(appCode.includes("aria-label"), "Choice buttons should expose accessible labels");
 assert.ok(appCode.includes("modeAnswered"), "Game statistics should track mode participation");
 assert.ok(appCode.includes("ArrowLeft"), "Keyboard navigation should support arrow keys");
+assert.ok(appCode.includes('format: "syntax42-progress"'), "Progress backups should use a recognizable format");
+assert.ok(appCode.includes("function exportProgress()"), "Players should be able to export saved progress");
+assert.ok(appCode.includes("async function importProgress(file)"), "Players should be able to restore saved progress");
+assert.ok(appCode.includes("normalizeState(backup.state)"), "Imported progress should use the saved-state validator");
+assert.ok(appCode.includes("file.size > 1024 * 1024"), "Progress imports should reject oversized files");
 
 const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 assert.ok(indexHtml.includes("window.SYNTAX42_CARDS ="), "index.html must embed card data");
 assert.ok(indexHtml.includes("Guess the Language"), "index.html must include game modes");
 assert.ok(indexHtml.includes("localStorage"), "index.html must include localStorage persistence");
+assert.ok(indexHtml.includes('id="export-progress-btn"'), "index.html must include progress export");
+assert.ok(indexHtml.includes('id="import-progress-btn"'), "index.html must include progress import");
 
 const gameHtml = fs.readFileSync(path.join(root, "game.html"), "utf8");
 assert.ok(gameHtml.includes("web/styles.css"), "game.html must link web/styles.css");
 assert.ok(gameHtml.includes("web/app.js"), "game.html must link web/app.js");
 assert.ok(gameHtml.includes('class="skip-link"'), "game.html should include the keyboard skip link");
+assert.ok(gameHtml.includes('id="export-progress-btn"'), "Stats view should expose progress export");
+assert.ok(gameHtml.includes('id="import-progress-btn"'), "Stats view should expose progress import");
+assert.ok(gameHtml.includes('id="import-progress-file"'), "Progress import should select a JSON backup");
 
 console.log(`Web app tests passed for ${cards.length} languages.`);
