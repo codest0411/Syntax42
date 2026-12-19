@@ -32,6 +32,8 @@ assert.ok(appCode.includes("window.confirm(\"Reset all Syntax42"), "Reset should
 assert.ok(appCode.includes("function toggleTimerPause()"), "The quiz timer should support pause and resume");
 assert.ok(appCode.includes("visibilitychange"), "The quiz timer should pause when the page becomes hidden");
 assert.ok(appCode.includes("aria-label"), "Choice buttons should expose accessible labels");
+assert.ok(appCode.includes("modeAnswered"), "Game statistics should track mode participation");
+assert.ok(appCode.includes("ArrowLeft"), "Keyboard navigation should support arrow keys");
 
 const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 assert.ok(indexHtml.includes("window.SYNTAX42_CARDS ="), "index.html must embed card data");
@@ -41,5 +43,6 @@ assert.ok(indexHtml.includes("localStorage"), "index.html must include localStor
 const gameHtml = fs.readFileSync(path.join(root, "game.html"), "utf8");
 assert.ok(gameHtml.includes("web/styles.css"), "game.html must link web/styles.css");
 assert.ok(gameHtml.includes("web/app.js"), "game.html must link web/app.js");
+assert.ok(gameHtml.includes('class="skip-link"'), "game.html should include the keyboard skip link");
 
 console.log(`Web app tests passed for ${cards.length} languages.`);
