@@ -1,1 +1,68 @@
-numeric score; score := 6*7;
+% Syntax42 - METAFONT
+mode_setup;
+
+vardef multiply(expr a, b) = (a * b) enddef;
+
+vardef factorial(expr n) =
+  save acc; numeric acc; acc := 1;
+  for i := 2 upto n: acc := acc * i; endfor
+  acc
+enddef;
+
+vardef fib(expr n) =
+  save a, b, nxt; numeric a, b, nxt;
+  a := 0; b := 1;
+  for i := 1 upto n:
+    nxt := a + b;
+    a := b;
+    b := nxt;
+  endfor
+  a
+enddef;
+
+vardef is_prime(expr n) =
+  save ok, d; boolean ok; numeric d;
+  if n < 2: ok := false;
+  else:
+    ok := true; d := 2;
+    forever: exitif (d * d > n) or (not ok);
+      if (n mod d) = 0: ok := false; fi
+      d := d + 1;
+    endfor
+  fi
+  ok
+enddef;
+
+vardef gcd_euclid(expr a0, b0) =
+  save a, b, t; numeric a, b, t;
+  a := a0; b := b0;
+  forever: exitif b = 0;
+    t := a mod b;
+    a := b;
+    b := t;
+  endfor
+  a
+enddef;
+
+vardef c_to_f(expr c) = (c * 9 / 5 + 32) enddef;
+vardef is_even(expr n) = ((n mod 2) = 0) enddef;
+
+numeric answer, fact6, fib6, gcd_res, boiling_f;
+boolean prime17, parity42;
+
+answer := multiply(6, 7);
+fact6 := factorial(6);
+fib6 := fib(6);
+prime17 := is_prime(17);
+gcd_res := gcd_euclid(42, 18);
+boiling_f := c_to_f(100);
+parity42 := is_even(42);
+
+message "Syntax42 METAFONT: answer=" & decimal answer & " fact6=" & decimal fact6 & " gcd=" & decimal gcd_res;
+
+beginchar("S", 42pt#, 42pt#, 0);
+  pickup pencircle scaled 2pt;
+  draw (0, 0) -- (w, 0) -- (w, h) -- (0, h) -- cycle;
+endchar;
+
+end.
