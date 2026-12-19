@@ -1,1 +1,44 @@
-Score = SUM(Game[Points])
+DEFINE
+  MEASURE Challenges[Answer42] = 6 * 7
+
+  MEASURE Challenges[Factorial6] =
+    PRODUCTX(GENERATESERIES(1, 6, 1), [Value])
+
+  MEASURE Challenges[PrimeCheck29] =
+    VAR N = 29
+    VAR Divisors =
+      COUNTROWS(
+        FILTER(GENERATESERIES(2, INT(SQRT(N)), 1), MOD(N, [Value]) = 0)
+      )
+    RETURN IF(N >= 2 && Divisors = 0, TRUE(), FALSE())
+
+  MEASURE Challenges[GuessResult] =
+    VAR Target = 42
+    VAR Guess = 40
+    RETURN IF(Guess < Target, "higher", IF(Guess > Target, "lower", "correct"))
+
+  MEASURE Challenges[Temp100CtoF] = 100 * 9 / 5 + 32
+  MEASURE Challenges[Temp212FtoC] = (212 - 32) * 5 / 9
+  MEASURE Challenges[Parity42] = IF(ISEVEN(42), "even", "odd")
+
+  MEASURE Challenges[CalcMul] =
+    VAR Op = "*"
+    VAR A = 6
+    VAR B = 7
+    RETURN SWITCH(Op, "+", A + B, "-", A - B, "*", A * B, "/", DIVIDE(A, B), 0)
+
+VAR Nums = DATATABLE("V", INTEGER, {{9}, {2}, {7}, {4}, {1}})
+
+EVALUATE
+ROW(
+  "Answer", [Answer42],
+  "Factorial6", [Factorial6],
+  "IsPrime29", [PrimeCheck29],
+  "Guess", [GuessResult],
+  "MinVal", MINX(Nums, [V]),
+  "MaxVal", MAXX(Nums, [V]),
+  "TempF", [Temp100CtoF],
+  "TempC", [Temp212FtoC],
+  "Parity", [Parity42],
+  "Calc", [CalcMul]
+)

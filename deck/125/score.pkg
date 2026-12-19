@@ -1,1 +1,118 @@
-Showln (6 * 7)
+Use DfAllEnt.pkg
+
+Function Answer Returns Integer
+    Function_Return (6 * 7)
+End_Function
+
+Function Fib Integer n Returns String
+    Integer a b t i
+    String sOut
+    Move 0 to a
+    Move 1 to b
+    Move "" to sOut
+    For i from 1 to n
+        Move (sOut + If(sOut <> "", ",", "") + String(a)) to sOut
+        Move (a + b) to t
+        Move b to a
+        Move t to b
+    Loop
+    Function_Return sOut
+End_Function
+
+Function IsPrime Integer n Returns Boolean
+    Integer d
+    If (n < 2) Function_Return False
+    Move 2 to d
+    While (d * d <= n)
+        If (Mod(n, d) = 0) Function_Return False
+        Increment d
+    Loop
+    Function_Return True
+End_Function
+
+Function ReverseStr String s Returns String
+    Integer i
+    String sOut
+    Move "" to sOut
+    For i from (Length(s)) down to 1
+        Move (sOut + Mid(s, 1, i)) to sOut
+    Loop
+    Function_Return sOut
+End_Function
+
+Function IsPalindrome String s Returns Boolean
+    Function_Return (s = ReverseStr(s))
+End_Function
+
+Function Factorial Integer n Returns Integer
+    Integer i acc
+    Move 1 to acc
+    For i from 2 to n
+        Move (acc * i) to acc
+    Loop
+    Function_Return acc
+End_Function
+
+Function BinToDec String bits Returns Integer
+    Integer i val
+    Move 0 to val
+    For i from 1 to (Length(bits))
+        Move (val * 2 + If(Mid(bits, 1, i) = "1", 1, 0)) to val
+    Loop
+    Function_Return val
+End_Function
+
+Function Gcd Integer a Integer b Returns Integer
+    Integer t
+    While (b <> 0)
+        Move (Mod(a, b)) to t
+        Move b to a
+        Move t to b
+    Loop
+    Function_Return a
+End_Function
+
+Function GuessCheck Integer target Integer g Returns String
+    If (g < target) Function_Return "higher"
+    If (g > target) Function_Return "lower"
+    Function_Return "correct"
+End_Function
+
+Function CToF Real c Returns Real
+    Function_Return (c * 9.0 / 5.0 + 32.0)
+End_Function
+
+Function FToC Real f Returns Real
+    Function_Return ((f - 32.0) * 5.0 / 9.0)
+End_Function
+
+Function EvenOrOdd Integer n Returns String
+    Function_Return (If(Mod(n, 2) = 0, "even", "odd"))
+End_Function
+
+Function Calc String op Real a Real b Returns Real
+    Case Begin
+        Case (op = "+")
+            Function_Return (a + b)
+        Case (op = "-")
+            Function_Return (a - b)
+        Case (op = "*")
+            Function_Return (a * b)
+        Case (op = "/" and b <> 0)
+            Function_Return (a / b)
+    Case End
+    Function_Return 0
+End_Function
+
+Procedure RunSyntax42
+    Integer[] nums
+    Integer i j tmp mn mx
+    Move (SortArray(StrSplitToArray("9,2,7,4,1", ","))) to nums
+    Move 9 to mn
+    Move 1 to mx
+    Showln "42=" (Answer()) " fib=" (Fib(8)) " prime=" (IsPrime(29)) " pal=" (IsPalindrome("radar"))
+    Showln "fact=" (Factorial(6)) " rev=" (ReverseStr("hello")) " bin=" (BinToDec("101010")) " gcd=" (Gcd(84, 30))
+    Showln "guess=" (GuessCheck(42, 42)) " f=" (CToF(100)) " parity=" (EvenOrOdd(42)) " calc=" (Calc("*", 6, 7))
+End_Procedure
+
+Send RunSyntax42
