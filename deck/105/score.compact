@@ -1,1 +1,79 @@
-export circuit score(): Uint<8> { return 42; }
+pragma language_version >= 0.14;
+
+import CompactStandardLibrary;
+
+export ledger score: Uint<16>;
+export ledger lastFib: Uint<32>;
+export ledger lastGuessOk: Boolean;
+
+constructor() {
+  score = 6 * 7;
+  lastFib = 0;
+  lastGuessOk = false;
+}
+
+export circuit answer(): Uint<16> {
+  return 6 * 7;
+}
+
+export circuit fib8(): Uint<32> {
+  let a: Uint<32> = 0;
+  let b: Uint<32> = 1;
+  for (const _i of 0..8) {
+    const next = (a + b) as Uint<32>;
+    a = b;
+    b = next;
+  }
+  lastFib = disclose(a);
+  return a;
+}
+
+export circuit fact6(): Uint<32> {
+  let acc: Uint<32> = 1;
+  for (const i of 2..7) {
+    acc = (acc * i) as Uint<32>;
+  }
+  return acc;
+}
+
+export circuit binToDec6(bits: Vector<6, Uint<8>>): Uint<16> {
+  let val: Uint<16> = 0;
+  for (const bit of bits) {
+    assert(bit <= 1, "expected binary digit");
+    val = (val * 2 + bit) as Uint<16>;
+  }
+  return val;
+}
+
+export circuit checkGuess(target: Uint<16>, guess: Uint<16>): Uint<8> {
+  // 0 = correct, 1 = higher, 2 = lower
+  if (guess == target) {
+    lastGuessOk = true;
+    return 0;
+  }
+  return guess < target ? 1 : 2;
+}
+
+export circuit minMax5(xs: Vector<5, Uint<32>>): [Uint<32>, Uint<32>] {
+  let mn = xs[0];
+  let mx = xs[0];
+  for (const v of xs) {
+    if (v < mn) { mn = v; }
+    if (v > mx) { mx = v; }
+  }
+  return [mn, mx];
+}
+
+export circuit cToF(c: Uint<16>): Uint<16> {
+  return ((c * 9) / 5 + 32) as Uint<16>;
+}
+
+export circuit isEven(n: Uint<32>): Boolean {
+  return (n % 2) == 0;
+}
+
+export circuit calc(op: Uint<8>, a: Uint<32>, b: Uint<32>): Uint<32> {
+  if (op == 0) { return (a + b) as Uint<32>; }
+  if (op == 1) { return (a - b) as Uint<32>; }
+  return (a * b) as Uint<32>;
+}
