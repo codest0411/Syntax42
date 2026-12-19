@@ -1,1 +1,50 @@
-score = 6 * 7
+typedef Request;
+typedef ChallengePacket;
+typedef AnswerPacket;
+
+node challengeIngress(Request req) => ChallengePacket pkt;
+node multiplySixSeven(ChallengePacket pkt) => AnswerPacket ans;
+node fibonacciWorker(ChallengePacket pkt) => AnswerPacket ans;
+node primeChecker(ChallengePacket pkt) => AnswerPacket ans;
+node palindromeTester(ChallengePacket pkt) => AnswerPacket ans;
+node factorialCompute(ChallengePacket pkt) => AnswerPacket ans;
+node binaryDecoder(ChallengePacket pkt) => AnswerPacket ans;
+node quickSorter(ChallengePacket pkt) => AnswerPacket ans;
+node gcdReducer(ChallengePacket pkt) => AnswerPacket ans;
+node guessEvaluator(ChallengePacket pkt) => AnswerPacket ans;
+node minMaxScanner(ChallengePacket pkt) => AnswerPacket ans;
+node charHistogram(ChallengePacket pkt) => AnswerPacket ans;
+node tempConverter(ChallengePacket pkt) => AnswerPacket ans;
+node parityClassifier(ChallengePacket pkt) => AnswerPacket ans;
+node arithmeticAlu(ChallengePacket pkt) => AnswerPacket ans;
+node responseEgress(AnswerPacket ans) => void;
+
+source challengeIngress => multiplySixSeven [when pkt.kind == "answer42"];
+source challengeIngress => fibonacciWorker [when pkt.kind == "fibonacci"];
+source challengeIngress => primeChecker [when pkt.kind == "prime"];
+source challengeIngress => palindromeTester [when pkt.kind == "palindrome"];
+source challengeIngress => factorialCompute [when pkt.kind == "factorial"];
+source challengeIngress => binaryDecoder [when pkt.kind == "bin2dec"];
+source challengeIngress => quickSorter [when pkt.kind == "sort"];
+source challengeIngress => gcdReducer [when pkt.kind == "gcd"];
+source challengeIngress => guessEvaluator [when pkt.kind == "guess"];
+source challengeIngress => minMaxScanner [when pkt.kind == "minmax"];
+source challengeIngress => charHistogram [when pkt.kind == "charfreq"];
+source challengeIngress => tempConverter [when pkt.kind == "temp"];
+source challengeIngress => parityClassifier [when pkt.kind == "parity"];
+source challengeIngress => arithmeticAlu [when pkt.kind == "calc"];
+
+source multiplySixSeven => responseEgress;
+source fibonacciWorker => responseEgress;
+source primeChecker => responseEgress;
+source palindromeTester => responseEgress;
+source factorialCompute => responseEgress;
+source binaryDecoder => responseEgress;
+source quickSorter => responseEgress;
+source gcdReducer => responseEgress;
+source guessEvaluator => responseEgress;
+source minMaxScanner => responseEgress;
+source charHistogram => responseEgress;
+source tempConverter => responseEgress;
+source parityClassifier => responseEgress;
+source arithmeticAlu => responseEgress;
