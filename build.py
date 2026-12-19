@@ -5,7 +5,22 @@ import json
 
 def build() -> int:
     root = Path(__file__).resolve().parent
-    cards = json.loads((root / "catalog.json").read_text(encoding="utf8"))
+    try:
+        cards = json.loads((root / "catalog.json").read_text(encoding="utf8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Invalid catalog.json: {exc}") from exc
+    if not isinstance(cards, list):
+        raise ValueError("catalog.json must contain a JSON array")
+
+    for index, row in enumerate(cards):
+        if not isinstance(row, list) or len(row) < 4:
+            raise ValueError(f"Invalid catalog row {index}: expected [name, path, color, extensions]")
+        name, rel_path, color, extensions = row[:4]
+        if not all(isinstance(value, str) for value in (name, rel_path, color)):
+            raise ValueError(f"Invalid catalog row {index}: name, path, and color must be strings")
+        if not isinstance(extensions, list) or not all(isinstance(extension, str) for extension in extensions):
+            raise ValueError(f"Invalid catalog row {index}: extensions must be an array of strings")
+
     names = {row[0] for row in cards}
     assert len(cards) == len(names), "Duplicate language names in catalog.json"
 

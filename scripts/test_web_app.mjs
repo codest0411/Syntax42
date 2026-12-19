@@ -24,6 +24,12 @@ for (const entry of cards) {
   assert.ok(typeof code === "string" && code.trim().length > 0, `Empty source code for ${name}`);
 }
 
+const appCode = fs.readFileSync(path.join(root, "web", "app.js"), "utf8");
+assert.ok(appCode.includes("Number.isInteger(parsed[key])"), "Saved numeric state should be validated");
+assert.ok(appCode.includes("Copy unavailable"), "Clipboard failures should have visible feedback");
+assert.ok(appCode.includes("function resumeTimer()"), "Question timers should resume after view changes");
+assert.ok(appCode.includes("window.confirm(\"Reset all Syntax42"), "Reset should require confirmation");
+
 const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 assert.ok(indexHtml.includes("window.SYNTAX42_CARDS ="), "index.html must embed card data");
 assert.ok(indexHtml.includes("Guess the Language"), "index.html must include game modes");
