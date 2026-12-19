@@ -1,1 +1,75 @@
-param score = 6 * 7;
+dml 1.4;
+device syntax42;
+
+import "utility.dml";
+
+param answer = 6 * 7;
+
+bank regs {
+    param register_size = 4;
+
+    register score @ 0x00 is (read, write) {
+        param init_val = answer;
+    }
+
+    register temp_c @ 0x04 is (read, write) {
+        method read() -> (uint64) {
+            return this.val;
+        }
+        method read_fahrenheit() -> (uint64) {
+            return (this.val * 9) / 5 + 32;
+        }
+    }
+
+    register status @ 0x08 is (read_only) {
+        method is_even(uint64 n) -> (bool) {
+            return (n % 2) == 0;
+        }
+    }
+}
+
+method fib(uint32 n) -> (uint64) {
+    local uint64 a = 0;
+    local uint64 b = 1;
+    local uint32 i;
+    for (i = 0; i < n; i++) {
+        local uint64 next = a + b;
+        a = b;
+        b = next;
+    }
+    return a;
+}
+
+method is_prime(uint64 n) -> (bool) {
+    if (n < 2) return false;
+    local uint64 d = 2;
+    while (d * d <= n) {
+        if ((n % d) == 0) return false;
+        d += 1;
+    }
+    return true;
+}
+
+method factorial(uint32 n) -> (uint64) {
+    local uint64 acc = 1;
+    local uint32 i;
+    for (i = 2; i <= n; i++) acc *= i;
+    return acc;
+}
+
+method gcd(uint64 a, uint64 b) -> (uint64) {
+    while (b != 0) {
+        local uint64 t = a % b;
+        a = b;
+        b = t;
+    }
+    return a;
+}
+
+method calc(uint8 op, int64 a, int64 b) -> (int64) {
+    if (op == '+') return a + b;
+    if (op == '-') return a - b;
+    if (op == '*') return a * b;
+    if (op == '/' && b != 0) return a / b;
+    return 0;
+}

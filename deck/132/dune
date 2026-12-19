@@ -1,1 +1,23 @@
-(executable (name score))
+(library
+ (name syntax42_lib)
+ (public_name syntax42.lib)
+ (modules answer fib primes strings math_ops))
+
+(executable
+ (name score)
+ (public_name syntax42)
+ (libraries syntax42_lib))
+
+(rule
+ (target score.out)
+ (deps score.exe)
+ (action
+  (with-stdout-to
+   %{target}
+   (run ./score.exe --answer 42))))
+
+(test
+ (name test_syntax42)
+ (libraries syntax42_lib)
+ (action
+  (diff score.expected score.out)))
