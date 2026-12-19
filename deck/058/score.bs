@@ -1,2 +1,70 @@
-score :: Bit 8
-score = 42
+package Syntax42 where
+
+data CalcOp = OpAdd | OpSub | OpMul | OpDiv
+  deriving (Eq, Bits)
+
+data GuessHint = HintHigher | HintLower | HintCorrect
+  deriving (Eq, Bits)
+
+interface Syntax42Ifc =
+  answer42   :: Int 32
+  startFib   :: UInt 8 -> Action
+  fibValue   :: Int 32
+  startFact  :: UInt 8 -> Action
+  factValue  :: UInt 32
+  isEven     :: Int 32 -> Bool
+  guessCheck :: Int 32 -> Int 32 -> GuessHint
+  cToF       :: Int 32 -> Int 32
+  calc       :: Int 32 -> Int 32 -> CalcOp -> Int 32
+
+mkSyntax42 :: Module Syntax42Ifc
+mkSyntax42 = module
+  fibCnt :: Reg (UInt 8) <- mkReg 0
+  fibA   :: Reg (Int 32) <- mkReg 0
+  fibB   :: Reg (Int 32) <- mkReg 1
+
+  factCnt :: Reg (UInt 8)  <- mkReg 0
+  factAcc :: Reg (UInt 32) <- mkReg 1
+
+  rules
+    "stepFib": when (fibCnt > 0) ==> action
+      fibA := fibB
+      fibB := fibA + fibB
+      fibCnt := fibCnt - 1
+
+    "stepFact": when (factCnt > 1) ==> action
+      factAcc := factAcc * (zeroExtend factCnt)
+      factCnt := factCnt - 1
+
+  interface
+    answer42 = 6 * 7
+
+    startFib n = action
+      fibA := 0
+      fibB := 1
+      fibCnt := n
+      when (fibCnt == 0)
+
+    fibValue = fibA when (fibCnt == 0)
+
+    startFact n = action
+      factAcc := 1
+      factCnt := n
+      when (factCnt <= 1)
+
+    factValue = factAcc when (factCnt <= 1)
+
+    isEven n = (n `rem` 2) == 0
+
+    guessCheck guess target =
+      if guess < target then HintHigher
+      else if guess > target then HintLower
+      else HintCorrect
+
+    cToF celsius = ((celsius * 9) `quot` 5) + 32
+
+    calc a b op = case op of
+      OpAdd -> a + b
+      OpSub -> a - b
+      OpMul -> a * b
+      OpDiv -> if b /= 0 then a `quot` b else 0
