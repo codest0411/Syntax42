@@ -29,6 +29,9 @@ assert.ok(appCode.includes("Number.isInteger(parsed[key])"), "Saved numeric stat
 assert.ok(appCode.includes("Copy unavailable"), "Clipboard failures should have visible feedback");
 assert.ok(appCode.includes("function resumeTimer()"), "Question timers should resume after view changes");
 assert.ok(appCode.includes("window.confirm(\"Reset all Syntax42"), "Reset should require confirmation");
+assert.ok(appCode.includes("function toggleTimerPause()"), "The quiz timer should support pause and resume");
+assert.ok(appCode.includes("visibilitychange"), "The quiz timer should pause when the page becomes hidden");
+assert.ok(appCode.includes("aria-label"), "Choice buttons should expose accessible labels");
 
 const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
 assert.ok(indexHtml.includes("window.SYNTAX42_CARDS ="), "index.html must embed card data");

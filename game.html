@@ -85,10 +85,11 @@
             <span id="round-label">QUESTION 1 / 10</span>
             <span class="combo-badge" id="combo-badge" hidden>2x COMBO</span>
             <span id="timer-label">30s</span>
+            <button class="btn btn-sm" id="timer-pause-btn" type="button" aria-label="Pause timer" aria-pressed="false">Pause</button>
             <span id="score-label">0 / 10</span>
           </div>
           <div class="track" id="progress-track"></div>
-          <div class="timer-wrap" id="timer-wrap"><div class="timer-bar" id="timer-bar"></div></div>
+          <div class="timer-wrap" id="timer-wrap" role="timer" aria-live="off"><div class="timer-bar" id="timer-bar"></div></div>
           <h2 class="question-title" id="question-prompt">What programming language is this?</h2>
           <div class="code-card">
             <div class="code-header">

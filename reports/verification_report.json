@@ -3,7 +3,7 @@
   "implemented_programming_languages": 589,
   "total_deck_files": 589,
   "total_deck_bytes": 1150969,
-  "total_detectable_bytes": 1254125,
+  "total_detectable_bytes": 1257319,
   "missing_programming_languages": [],
   "extra_programming_languages": [],
   "empty_files": [],
@@ -213,168 +213,168 @@
   "estimated_top_languages": [
     {
       "language": "JavaScript",
-      "bytes": 50452,
-      "percent": 4.0229
+      "bytes": 53136,
+      "percent": 4.2261
     },
     {
       "language": "Python",
       "bytes": 30972,
-      "percent": 2.4696
+      "percent": 2.4633
     },
     {
       "language": "CSS",
-      "bytes": 23840,
-      "percent": 1.9009
+      "bytes": 24186,
+      "percent": 1.9236
     },
     {
       "language": "Assembly",
       "bytes": 13216,
-      "percent": 1.0538
+      "percent": 1.0511
     },
     {
       "language": "Shell",
       "bytes": 11056,
-      "percent": 0.8816
+      "percent": 0.8793
     },
     {
       "language": "HTML",
-      "bytes": 10123,
-      "percent": 0.8072
+      "bytes": 10287,
+      "percent": 0.8182
     },
     {
       "language": "TypeScript",
       "bytes": 7378,
-      "percent": 0.5883
+      "percent": 0.5868
     },
     {
       "language": "Java",
       "bytes": 6741,
-      "percent": 0.5375
+      "percent": 0.5361
     },
     {
       "language": "C",
       "bytes": 6684,
-      "percent": 0.533
+      "percent": 0.5316
     },
     {
       "language": "Parrot",
       "bytes": 6176,
-      "percent": 0.4925
+      "percent": 0.4912
     },
     {
       "language": "Cairo",
       "bytes": 6054,
-      "percent": 0.4827
+      "percent": 0.4815
     },
     {
       "language": "Haskell",
       "bytes": 5787,
-      "percent": 0.4614
+      "percent": 0.4603
     },
     {
       "language": "Fortran",
       "bytes": 5678,
-      "percent": 0.4527
+      "percent": 0.4516
     },
     {
       "language": "LigoLANG",
       "bytes": 5179,
-      "percent": 0.413
+      "percent": 0.4119
     },
     {
       "language": "ColdFusion",
       "bytes": 4997,
-      "percent": 0.3984
+      "percent": 0.3974
     },
     {
       "language": "ABAP",
       "bytes": 4682,
-      "percent": 0.3733
+      "percent": 0.3724
     },
     {
       "language": "JASS",
       "bytes": 4640,
-      "percent": 0.37
+      "percent": 0.369
     },
     {
       "language": "COBOL",
       "bytes": 4565,
-      "percent": 0.364
+      "percent": 0.3631
     },
     {
       "language": "Lean",
       "bytes": 4421,
-      "percent": 0.3525
+      "percent": 0.3516
     },
     {
       "language": "AL",
       "bytes": 4319,
-      "percent": 0.3444
+      "percent": 0.3435
     },
     {
       "language": "Yacc",
       "bytes": 4252,
-      "percent": 0.339
+      "percent": 0.3382
     },
     {
       "language": "Ada",
       "bytes": 4149,
-      "percent": 0.3308
+      "percent": 0.33
     },
     {
       "language": "Move",
       "bytes": 3966,
-      "percent": 0.3162
+      "percent": 0.3154
     },
     {
       "language": "Oxygene",
       "bytes": 3956,
-      "percent": 0.3154
+      "percent": 0.3146
     },
     {
       "language": "Objective-C",
       "bytes": 3931,
-      "percent": 0.3134
+      "percent": 0.3126
     },
     {
       "language": "Bluespec",
       "bytes": 3916,
-      "percent": 0.3122
+      "percent": 0.3115
     },
     {
       "language": "LoomScript",
       "bytes": 3815,
-      "percent": 0.3042
+      "percent": 0.3034
     },
     {
       "language": "Visual Basic .NET",
       "bytes": 3770,
-      "percent": 0.3006
+      "percent": 0.2998
     },
     {
       "language": "CoffeeScript",
       "bytes": 3727,
-      "percent": 0.2972
+      "percent": 0.2964
     },
     {
       "language": "CMake",
       "bytes": 3689,
-      "percent": 0.2941
+      "percent": 0.2934
     }
   ],
   "estimated_distinct_detected_groups": 545,
   "app_source_bytes": {
     "game.html": {
       "language": "HTML",
-      "bytes": 10123
+      "bytes": 10287
     },
     "web/styles.css": {
       "language": "CSS",
-      "bytes": 23840
+      "bytes": 24186
     },
     "web/app.js": {
       "language": "JavaScript",
-      "bytes": 45185
+      "bytes": 47869
     },
     "build.py": {
       "language": "Python",

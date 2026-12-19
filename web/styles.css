@@ -1037,6 +1037,14 @@ th { color: var(--gold); font-size: 12px; text-transform: uppercase; letter-spac
 @media (max-width: 780px) {
   .choices-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; }
   .panel { padding: 16px; }
+  .topbar { align-items: flex-start; }
+  .hud-right { width: 100%; }
+  .xp-bar-box { flex: 1 1 150px; }
+  .nav-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tab-btn { width: 100%; padding-inline: 8px; }
+  .progress-row { flex-wrap: wrap; }
+  .ux-deck-bar { align-items: stretch; }
+  .seg-group { flex-wrap: wrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {
