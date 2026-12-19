@@ -1,0 +1,59 @@
+name: Validate Syntax42
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Python dependencies
+        run: pip install pyyaml
+
+      - name: Build offline app and verify clean generation
+        run: |
+          python build.py
+          git diff --exit-code index.html web/data.js
+
+      - name: Run polyglot validation suite
+        run: python scripts/validate.py --skip-runtime
+
+      - name: Run web application tests
+        run: node scripts/test_web_app.mjs
+
+  linguist:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Linguist system dependencies
+        run: sudo apt-get update && sudo apt-get install -y libicu-dev cmake pkg-config zlib1g-dev
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Run GitHub Linguist
+        run: |
+          gem install github-linguist
+          github-linguist --breakdown

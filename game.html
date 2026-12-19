@@ -1,113 +1,187 @@
 <!doctype html>
-<html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Syntax42 • Name that language</title>
-<style>
-*{box-sizing:border-box}body{margin:auto;max-width:860px;padding:28px 20px 56px;background:#101019;color:#f4f4fc;font:16px system-ui,sans-serif}header,.row,footer{display:flex;justify-content:space-between;align-items:center;gap:12px}header{padding-bottom:24px;border-bottom:1px solid #343441}strong{font-size:23px;letter-spacing:-1px}em{color:#b39aff;font-style:normal}button,input,a{font:inherit;color:inherit}button,input{background:#20202f;border:1px solid #39394d;border-radius:12px;padding:13px 16px}button{cursor:pointer;font-weight:600}button:enabled:hover,button:focus-visible,input:focus{border-color:#b59aff;background:#302847;outline:2px solid #b59aff}main{margin:45px auto 0;max-width:700px}h1{font-size:clamp(30px,6vw,48px);letter-spacing:-.05em;margin:10px 0 24px;line-height:1.12}small,footer,label{color:#aaa9c1;font:13px monospace}label{color:#bda7ff;letter-spacing:2px}#track{display:flex;gap:5px;margin:14px 0 22px}i{flex:1;height:6px;border-radius:5px;background:#36364a}.box{border:1px solid #38364c;background:#191925;border-radius:18px;overflow:hidden}.bar{background:#242436;padding:14px 20px;font:14px monospace;color:#c7c6dd}pre{margin:0;min-height:145px;display:flex;align-items:center;white-space:pre-wrap;overflow-wrap:anywhere;padding:26px;color:#94eed3;font:clamp(16px,3vw,21px)/1.6 monospace}#choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}#choices button{text-align:left;display:flex;align-items:center;gap:14px;min-height:68px;overflow-wrap:anywhere}kbd{border:1px solid #505064;padding:5px 9px;border-radius:6px;color:#c6baff}button.good{border-color:#74ebc4;background:#153730}button.bad{background:#45212f;border-color:#ff92a9}.primary,.primary:enabled:hover{background:#bcabff;color:#161427;white-space:nowrap}footer{margin-top:42px;flex-wrap:wrap}input{width:100%;margin-bottom:18px}summary{padding:16px;cursor:pointer}details{border-bottom:1px solid #363648}details pre{font-size:16px;min-height:0;background:#191925}summary small{float:right}a{color:#c7aeff}#reply{line-height:1.55}#status{min-height:60px}[hidden]{display:none!important}@media(max-width:560px){#choices{grid-template-columns:1fr;gap:8px}#choices button{min-height:48px;padding:9px 12px}main{margin-top:24px}pre{min-height:108px;padding:18px}header button{font-size:14px;padding:10px}#status{flex-wrap:wrap}footer{margin-top:24px}}
-</style>
-<header><strong><em>&lt;/&gt;</em> Syntax<em>42</em></strong><button id="browse">Browse 589 languages</button></header>
-<main>
-<section id="play">
-<div class="row"><label id="round"></label><small id="score"></small></div>
-<div id="track"></div>
-<h1>What language is this?</h1>
-<div class="box"><div class="row bar"><span id="file"></span><em>● ● ●</em></div><pre id="code"></pre></div>
-<div id="choices"></div>
-<div id="status" class="row"><span id="reply" aria-live="polite"></span><button class="primary" id="next" hidden>Next →</button></div>
-</section>
-<section id="end" hidden><label>ROUND COMPLETE</label><h1 id="result"></h1><button class="primary" id="again">Play again ↻</button><div id="review"></div></section>
-<section id="library" hidden><label>THE SOURCE DECK</label><h1 id="count"></h1><input type="search" id="search" aria-label="Find a language" placeholder="Search by name or extension, e.g. .py"><div id="list"></div></section>
-<footer><span>589 / 589 programming entries</span><span id="keys">1–4 to answer · Enter to advance</span></footer>
-</main>
-<script>
-const cards=/*CARDS*/[];
-const $=id=>document.getElementById(id);
-function shuffle(arr){
- const result=arr.slice();
- for(let i=result.length-1;i>0;i--){
-  const j=Math.floor(Math.random()*(i+1));
-  [result[i],result[j]]=[result[j],result[i]];
- }
- return result;
-}
-const filename=c=>c[1].split('/').pop();
-const compact=s=>s.replace(/\s/g,'').toLowerCase();
-function alternatives(c){
- return cards.filter(x=>filename(x)!==filename(c)&&compact(x[4])!==compact(c[4])
- &&!x[3].some(ext=>filename(c).endsWith(ext))&&!c[3].some(ext=>filename(x).endsWith(ext)));
-}
-let deck,historyLog,points,locked,finished;
-function start(){
- deck=shuffle(cards).slice(0,10);
- historyLog=[];points=0;finished=false;
- $('play').hidden=false;$('end').hidden=true;question();
-}
-function question(){
- locked=false;
- const idx=historyLog.length,c=deck[idx];
- $('round').textContent='QUESTION '+(idx+1)+' / 10';
- $('score').textContent=points+' correct';
- $('track').replaceChildren(...deck.map((_,i)=>{
-  const el=document.createElement('i');
-  el.style.background=i<idx?(historyLog[i]?'#74ebc4':'#ff92a9'):i===idx?'#bcabff':'';
-  return el;
- }));
- $('code').textContent=c[4];$('file').textContent=filename(c);
- $('reply').textContent='';$('next').hidden=true;
- const options=shuffle([c,...shuffle(alternatives(c)).slice(0,3)]);
- $('choices').replaceChildren(...options.map((x,i)=>{
-  const b=document.createElement('button'),k=document.createElement('kbd');
-  k.textContent=i+1;b.append(k,x[0]);
-  b.onclick=()=>{
-   if(locked)return;
-   locked=true;
-   const ok=x===c;
-   historyLog.push(ok);points+=Number(ok);
-   [...$('choices').children].forEach((btn,j)=>{
-    btn.disabled=true;
-    if(options[j]===c)btn.className='good';
-    else if(btn===b)btn.className='bad';
-   });
-   $('track').children[idx].style.background=ok?'#74ebc4':'#ff92a9';
-   $('score').textContent=points+' correct';
-   $('reply').textContent=(ok?'Correct! ':'Answer — ')+c[0]+' · '+filename(c);
-   $('next').textContent=idx===9?'Results →':'Next →';$('next').hidden=false;
-  };
-  return b;
- }));
-}
-function entry(c){
- const d=document.createElement('details'),s=document.createElement('summary');
- const file=document.createElement('small'),p=document.createElement('pre');
- file.textContent=filename(c);s.append(file,c[0]);s.style.borderLeft='4px solid '+c[2];
- p.textContent=c[4];d.append(s,p);return d;
-}
-$('next').onclick=()=>{
- if(historyLog.length<10)return question();
- finished=true;$('play').hidden=true;$('end').hidden=false;
- $('result').textContent=points+' / 10 correct';
- const missed=deck.filter((_,i)=>!historyLog[i]);
- $('review').replaceChildren(document.createElement('h3'),...missed.map(entry));
- $('review').firstChild.textContent=missed.length?'Review missed clues':'Perfect round!';
-};
-$('again').onclick=start;
-function filter(){
- const q=$('search').value.trim().toLowerCase();
- const found=cards.filter(c=>[c[0],filename(c),...c[3]].some(x=>x.toLowerCase().includes(q)));
- $('count').textContent=found.length+' languages';
- $('list').replaceChildren(...found.map(entry));
-}
-$('search').oninput=filter;
-$('browse').onclick=()=>{
- const open=$('library').hidden;
- $('library').hidden=!open;$('play').hidden=open||finished;$('end').hidden=open||!finished;
- $('browse').textContent=open?'← Back to game':'Browse 589 languages';
- $('keys').hidden=open;
- if(open){filter();$('search').focus()}
-};
-document.addEventListener('keydown',e=>{
- if(!$('library').hidden||finished||e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
- if(!locked&&/^[1-4]$/.test(e.key))$('choices').children[Number(e.key)-1].click();
- if(locked&&e.key==='Enter'&&document.activeElement!==$('browse')){e.preventDefault();$('next').click()}
-});
-start();
-</script></html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Syntax42 — Polyglot Programming Discovery Game</title>
+  <link rel="stylesheet" href="web/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">42</span>
+        <div>
+          <div class="brand-title">Syntax42</div>
+          <div class="brand-sub" id="deck-subtitle">Polyglot Programming Discovery Game</div>
+        </div>
+      </div>
+      <div class="hud-pills">
+        <span class="pill">XP <strong id="hud-xp">0</strong></span>
+        <span class="pill">Level <strong id="hud-level">1</strong></span>
+        <span class="pill">Streak <strong id="hud-streak">0</strong></span>
+        <span class="pill">Daily <strong id="hud-daily">0</strong></span>
+        <button class="btn btn-sm" id="theme-toggle" type="button" title="Toggle theme (T)">Light Mode</button>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" aria-label="Main views">
+      <button class="tab-btn active" data-view="play" type="button">Play</button>
+      <button class="tab-btn" data-view="daily" type="button">Daily Challenge</button>
+      <button class="tab-btn" data-view="discover" type="button">Random Discovery</button>
+      <button class="tab-btn" data-view="explorer" type="button">Language Explorer</button>
+      <button class="tab-btn" data-view="compare" type="button">Compare Languages</button>
+      <button class="tab-btn" data-view="stats" type="button">XP &amp; Leaderboard</button>
+    </nav>
+
+    <main>
+      <section id="view-play" class="panel">
+        <div class="controls-bar">
+          <div class="control-group">
+            <label for="mode-select">Mode</label>
+            <select id="mode-select">
+              <option value="language">Guess the Language</option>
+              <option value="output">Guess the Output</option>
+              <option value="syntax">Identify Correct Syntax</option>
+              <option value="error">Find the Error</option>
+            </select>
+            <label for="diff-select">Difficulty</label>
+            <select id="diff-select">
+              <option value="beginner">Beginner</option>
+              <option value="intermediate" selected>Intermediate</option>
+              <option value="expert">Expert</option>
+            </select>
+            <label for="timer-select">Timer</label>
+            <select id="timer-select">
+              <option value="30" selected>30s</option>
+              <option value="15">15s</option>
+              <option value="0">Untimed</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="new-round-btn" type="button">New Round</button>
+        </div>
+
+        <div id="round-stage">
+          <div class="progress-row">
+            <span id="round-label">QUESTION 1 / 10</span>
+            <span id="timer-label">30s</span>
+            <span id="score-label">0 pts</span>
+          </div>
+          <div class="track" id="progress-track"></div>
+          <div class="timer-wrap" id="timer-wrap"><div class="timer-bar" id="timer-bar"></div></div>
+          <h2 class="question-title" id="question-prompt">What programming language is this?</h2>
+          <div class="code-card">
+            <div class="code-header">
+              <span id="code-filename">score.py</span>
+              <div class="code-actions">
+                <span class="tag" id="question-tag">Beginner</span>
+                <button class="btn btn-sm" id="copy-play-btn" type="button">Copy Code</button>
+              </div>
+            </div>
+            <pre class="code-pre" id="code-display"></pre>
+          </div>
+          <div class="choices-grid" id="choices-grid"></div>
+          <div class="feedback-row">
+            <span class="feedback-msg" id="feedback-msg" aria-live="polite"></span>
+            <button class="btn btn-primary" id="next-btn" type="button" hidden>Next Question →</button>
+          </div>
+        </div>
+
+        <div id="round-summary" hidden>
+          <h2 class="question-title" id="summary-heading">Round Complete</h2>
+          <p id="summary-stats"></p>
+          <div class="controls-bar">
+            <button class="btn btn-primary" id="play-again-btn" type="button">Play Again</button>
+          </div>
+          <div id="summary-review" class="explorer-list"></div>
+        </div>
+      </section>
+
+      <section id="view-daily" class="panel" hidden>
+        <div class="controls-bar">
+          <div>
+            <h2 class="question-title" style="margin-bottom:4px">Daily Coding Challenge</h2>
+            <div class="brand-sub" id="daily-date-label"></div>
+          </div>
+          <button class="btn btn-primary" id="start-daily-btn" type="button">Start Daily Challenge</button>
+        </div>
+        <div id="daily-status-box" class="stat-card"></div>
+      </section>
+
+      <section id="view-discover" class="panel" hidden>
+        <div class="controls-bar">
+          <div>
+            <h2 class="question-title" style="margin-bottom:4px">Random Language Discovery</h2>
+            <div class="brand-sub" id="discover-meta"></div>
+          </div>
+          <div class="control-group">
+            <button class="btn btn-primary" id="random-lang-btn" type="button">Surprise Me (R)</button>
+            <button class="btn" id="copy-discover-btn" type="button">Copy Code</button>
+          </div>
+        </div>
+        <div class="code-card">
+          <div class="code-header">
+            <span id="discover-file"></span>
+            <span class="tag" id="discover-group"></span>
+          </div>
+          <pre class="code-pre" id="discover-code"></pre>
+        </div>
+      </section>
+
+      <section id="view-explorer" class="panel" hidden>
+        <div class="controls-bar">
+          <div class="control-group" style="flex:1">
+            <input type="search" id="explorer-search" placeholder="Search language, extension (.rs), or parent group..." style="flex:1;min-width:220px" aria-label="Search languages">
+            <select id="explorer-tier">
+              <option value="all">All tiers</option>
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="expert">Expert</option>
+            </select>
+          </div>
+          <span class="tag" id="explorer-count">0 languages</span>
+        </div>
+        <div id="explorer-list" class="explorer-list"></div>
+      </section>
+
+      <section id="view-compare" class="panel" hidden>
+        <div class="controls-bar">
+          <div class="control-group" style="flex:1">
+            <label for="compare-a">Language A</label>
+            <select id="compare-a"></select>
+            <label for="compare-b">Language B</label>
+            <select id="compare-b"></select>
+          </div>
+          <button class="btn" id="swap-compare-btn" type="button">Swap</button>
+        </div>
+        <div class="grid-2" id="compare-grid"></div>
+      </section>
+
+      <section id="view-stats" class="panel" hidden>
+        <div class="grid-3" id="stats-cards"></div>
+        <h3 style="margin:22px 0 8px">Achievements</h3>
+        <div class="badge-grid" id="achievements-grid"></div>
+        <div class="controls-bar" style="margin-top:22px">
+          <h3 style="margin:0">Local Leaderboard</h3>
+          <button class="btn btn-sm" id="reset-progress-btn" type="button">Reset Local Progress</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Mode</th><th>Difficulty</th><th>Score</th><th>XP Earned</th><th>Date</th></tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span id="footer-count">Loading language deck...</span>
+      <span>Shortcuts: 1–4 Answer · Enter Next · / Search · R Random · T Theme</span>
+    </footer>
+  </div>
+  <script src="web/data.js"></script>
+  <script src="web/app.js"></script>
+</body>
+</html>

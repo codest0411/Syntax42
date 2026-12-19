@@ -589,3 +589,5 @@ deck/587/* linguist-language=ucode
 deck/588/* linguist-language=wisp
 deck/589/* linguist-language=advpl
 index.html linguist-generated=true
+web/data.js linguist-generated=true
+reports/* linguist-generated=true

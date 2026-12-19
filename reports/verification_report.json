@@ -1,0 +1,427 @@
+{
+  "official_programming_languages": 589,
+  "implemented_programming_languages": 589,
+  "total_deck_files": 589,
+  "total_deck_bytes": 1150969,
+  "total_detectable_bytes": 1227699,
+  "missing_programming_languages": [],
+  "extra_programming_languages": [],
+  "empty_files": [],
+  "duplicate_groups": [],
+  "extension_mismatches": [],
+  "gitattributes_language_rules": 589,
+  "invalid_gitattributes": [],
+  "grouped_under_parent_count": 49,
+  "grouped_languages": [
+    {
+      "language": "ARM Assembly",
+      "group": "Assembly"
+    },
+    {
+      "language": "Alpine Abuild",
+      "group": "Shell"
+    },
+    {
+      "language": "Apollo Guidance Computer",
+      "group": "Assembly"
+    },
+    {
+      "language": "Bison",
+      "group": "Yacc"
+    },
+    {
+      "language": "Bluespec BH",
+      "group": "Bluespec"
+    },
+    {
+      "language": "C2hs Haskell",
+      "group": "Haskell"
+    },
+    {
+      "language": "Cairo",
+      "group": "Cairo"
+    },
+    {
+      "language": "Cairo Zero",
+      "group": "Cairo"
+    },
+    {
+      "language": "CameLIGO",
+      "group": "LigoLANG"
+    },
+    {
+      "language": "ColdFusion CFC",
+      "group": "ColdFusion"
+    },
+    {
+      "language": "ECLiPSe",
+      "group": "Prolog"
+    },
+    {
+      "language": "Elvish Transcript",
+      "group": "Elvish"
+    },
+    {
+      "language": "Filterscript",
+      "group": "RenderScript"
+    },
+    {
+      "language": "Fortran",
+      "group": "Fortran"
+    },
+    {
+      "language": "Fortran Free Form",
+      "group": "Fortran"
+    },
+    {
+      "language": "Gentoo Ebuild",
+      "group": "Shell"
+    },
+    {
+      "language": "Gentoo Eclass",
+      "group": "Shell"
+    },
+    {
+      "language": "Glimmer JS",
+      "group": "JavaScript"
+    },
+    {
+      "language": "Glimmer TS",
+      "group": "TypeScript"
+    },
+    {
+      "language": "Groovy Server Pages",
+      "group": "Groovy"
+    },
+    {
+      "language": "Isabelle ROOT",
+      "group": "Isabelle"
+    },
+    {
+      "language": "JFlex",
+      "group": "Lex"
+    },
+    {
+      "language": "Java Server Pages",
+      "group": "Java"
+    },
+    {
+      "language": "Java Template Engine",
+      "group": "Java"
+    },
+    {
+      "language": "JavaScript+ERB",
+      "group": "JavaScript"
+    },
+    {
+      "language": "Jison",
+      "group": "Yacc"
+    },
+    {
+      "language": "Jison Lex",
+      "group": "Lex"
+    },
+    {
+      "language": "Julia REPL",
+      "group": "Julia"
+    },
+    {
+      "language": "Lean 4",
+      "group": "Lean"
+    },
+    {
+      "language": "LigoLANG",
+      "group": "LigoLANG"
+    },
+    {
+      "language": "Literate Agda",
+      "group": "Agda"
+    },
+    {
+      "language": "Literate CoffeeScript",
+      "group": "CoffeeScript"
+    },
+    {
+      "language": "Literate Haskell",
+      "group": "Haskell"
+    },
+    {
+      "language": "M4Sugar",
+      "group": "M4"
+    },
+    {
+      "language": "MUF",
+      "group": "Forth"
+    },
+    {
+      "language": "Motorola 68K Assembly",
+      "group": "Assembly"
+    },
+    {
+      "language": "NumPy",
+      "group": "Python"
+    },
+    {
+      "language": "OpenCL",
+      "group": "C"
+    },
+    {
+      "language": "OpenRC runscript",
+      "group": "Shell"
+    },
+    {
+      "language": "Parrot Assembly",
+      "group": "Parrot"
+    },
+    {
+      "language": "Parrot Internal Representation",
+      "group": "Parrot"
+    },
+    {
+      "language": "Python console",
+      "group": "Python"
+    },
+    {
+      "language": "ReasonLIGO",
+      "group": "LigoLANG"
+    },
+    {
+      "language": "Snakemake",
+      "group": "Python"
+    },
+    {
+      "language": "TSX",
+      "group": "TypeScript"
+    },
+    {
+      "language": "Tcsh",
+      "group": "Shell"
+    },
+    {
+      "language": "Unified Parallel C",
+      "group": "C"
+    },
+    {
+      "language": "Unix Assembly",
+      "group": "Assembly"
+    },
+    {
+      "language": "fish",
+      "group": "Shell"
+    }
+  ],
+  "estimated_top_languages": [
+    {
+      "language": "JavaScript",
+      "bytes": 40241,
+      "percent": 3.2778
+    },
+    {
+      "language": "Python",
+      "bytes": 30105,
+      "percent": 2.4521
+    },
+    {
+      "language": "Assembly",
+      "bytes": 13216,
+      "percent": 1.0765
+    },
+    {
+      "language": "Shell",
+      "bytes": 11056,
+      "percent": 0.9005
+    },
+    {
+      "language": "CSS",
+      "bytes": 10419,
+      "percent": 0.8487
+    },
+    {
+      "language": "HTML",
+      "bytes": 8196,
+      "percent": 0.6676
+    },
+    {
+      "language": "TypeScript",
+      "bytes": 7378,
+      "percent": 0.601
+    },
+    {
+      "language": "Java",
+      "bytes": 6741,
+      "percent": 0.5491
+    },
+    {
+      "language": "C",
+      "bytes": 6684,
+      "percent": 0.5444
+    },
+    {
+      "language": "Parrot",
+      "bytes": 6176,
+      "percent": 0.5031
+    },
+    {
+      "language": "Cairo",
+      "bytes": 6054,
+      "percent": 0.4931
+    },
+    {
+      "language": "Haskell",
+      "bytes": 5787,
+      "percent": 0.4714
+    },
+    {
+      "language": "Fortran",
+      "bytes": 5678,
+      "percent": 0.4625
+    },
+    {
+      "language": "LigoLANG",
+      "bytes": 5179,
+      "percent": 0.4218
+    },
+    {
+      "language": "ColdFusion",
+      "bytes": 4997,
+      "percent": 0.407
+    },
+    {
+      "language": "ABAP",
+      "bytes": 4682,
+      "percent": 0.3814
+    },
+    {
+      "language": "JASS",
+      "bytes": 4640,
+      "percent": 0.3779
+    },
+    {
+      "language": "COBOL",
+      "bytes": 4565,
+      "percent": 0.3718
+    },
+    {
+      "language": "Lean",
+      "bytes": 4421,
+      "percent": 0.3601
+    },
+    {
+      "language": "AL",
+      "bytes": 4319,
+      "percent": 0.3518
+    },
+    {
+      "language": "Yacc",
+      "bytes": 4252,
+      "percent": 0.3463
+    },
+    {
+      "language": "Ada",
+      "bytes": 4149,
+      "percent": 0.3379
+    },
+    {
+      "language": "Move",
+      "bytes": 3966,
+      "percent": 0.323
+    },
+    {
+      "language": "Oxygene",
+      "bytes": 3956,
+      "percent": 0.3222
+    },
+    {
+      "language": "Objective-C",
+      "bytes": 3931,
+      "percent": 0.3202
+    },
+    {
+      "language": "Bluespec",
+      "bytes": 3916,
+      "percent": 0.319
+    },
+    {
+      "language": "LoomScript",
+      "bytes": 3815,
+      "percent": 0.3107
+    },
+    {
+      "language": "Visual Basic .NET",
+      "bytes": 3770,
+      "percent": 0.3071
+    },
+    {
+      "language": "CoffeeScript",
+      "bytes": 3727,
+      "percent": 0.3036
+    },
+    {
+      "language": "CMake",
+      "bytes": 3689,
+      "percent": 0.3005
+    }
+  ],
+  "estimated_distinct_detected_groups": 545,
+  "app_source_bytes": {
+    "game.html": {
+      "language": "HTML",
+      "bytes": 8196
+    },
+    "web/styles.css": {
+      "language": "CSS",
+      "bytes": 10419
+    },
+    "web/app.js": {
+      "language": "JavaScript",
+      "bytes": 34974
+    },
+    "build.py": {
+      "language": "Python",
+      "bytes": 2121
+    },
+    "scripts/validate.py": {
+      "language": "Python",
+      "bytes": 21020
+    }
+  },
+  "runtime_validation": {
+    "passed_count": 30,
+    "failed_count": 0,
+    "untested_count": 559,
+    "passed": [
+      "Awk",
+      "Batchfile",
+      "C#",
+      "Common Workflow Language",
+      "Csound Document",
+      "Dart",
+      "DenizenScript",
+      "F#",
+      "Genshi",
+      "Gentoo Ebuild",
+      "Gentoo Eclass",
+      "Java",
+      "JavaScript",
+      "JetBrains MPS",
+      "Kaitai Struct",
+      "LabVIEW",
+      "Max",
+      "NumPy",
+      "OpenRC runscript",
+      "PHP",
+      "Perl",
+      "PowerShell",
+      "Python",
+      "Shell",
+      "TypeScript",
+      "VBScript",
+      "Visual Basic .NET",
+      "XProc",
+      "XSLT",
+      "sed"
+    ],
+    "failed": {}
+  },
+  "linguist_cli": null
+}
