@@ -1,2 +1,41 @@
 >>> 6 * 7
 42
+>>> def fib(n):
+...     a, b = 0, 1
+...     for _ in range(n): a, b = b, a + b
+...     return a
+...
+>>> fib(10)
+55
+>>> is_prime = lambda n: n > 1 and all(n % d for d in range(2, int(n ** 0.5) + 1))
+>>> is_prime(29)
+True
+>>> (s := 'radar') == s[::-1]
+True
+>>> import math
+>>> math.factorial(6)
+720
+>>> 'python'[::-1]
+'nohtyp'
+>>> int('101010', 2)
+42
+>>> nums = [9, 2, 7, 4, 1]
+>>> sorted(nums)
+[1, 2, 4, 7, 9]
+>>> math.gcd(48, 18)
+6
+>>> guess = lambda g, t: 'higher' if g < t else 'lower' if g > t else 'correct'
+>>> guess(40, 42)
+'higher'
+>>> (min(nums), max(nums))
+(1, 9)
+>>> from collections import Counter
+>>> dict(Counter('syntax42'))
+{'s': 1, 'y': 1, 'n': 1, 't': 1, 'a': 1, 'x': 1, '4': 1, '2': 1}
+>>> c_to_f = lambda c: c * 9 / 5 + 32
+>>> c_to_f(100)
+212.0
+>>> 'even' if 42 % 2 == 0 else 'odd'
+'even'
+>>> {'+': lambda a,b: a+b, '-': lambda a,b: a-b, '*': lambda a,b: a*b, '/': lambda a,b: a/b}['*'](21, 2)
+42

@@ -1,1 +1,30 @@
+% Syntax42 Modula-3 Quake build configuration
+import("libm3")
+
+readonly SCORE = "42"
+readonly NUMS = ["9", "2", "7", "4", "1"]
+
+readonly proc guess_check(guess, target) is
+  if equal(guess, target)
+    return "correct"
+  else
+    return "adjust"
+  end
+end
+
+readonly proc build_variant(mode) is
+  if equal(mode, "release")
+    option("optimize", TRUE)
+  end
+  write("Building Syntax42 target=", SCORE, " guess=", guess_check("40", SCORE), CR)
+end
+
+foreach n in NUMS
+  if equal(n, "9")
+    write("Max element seen: ", n, CR)
+  end
+end
+
+build_variant("release")
+implementation("Syntax42")
 program("score")
