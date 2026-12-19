@@ -1,1 +1,101 @@
-DCL SCORE FIXED BIN INIT(42);
+SYNTAX42: PROCEDURE OPTIONS(MAIN);
+  DCL (SCORE, I, J, T, LO, HI) FIXED BIN(31);
+  DCL ARR(5) FIXED BIN(31) INIT(9, 2, 7, 4, 1);
+  DCL FREQ(256) FIXED BIN(31) INIT((256)0);
+  DCL TXT CHAR(16) VAR INIT('syntax42');
+
+  SCORE = 6 * 7;
+  PUT SKIP LIST('score=', SCORE, 'fib=', FIB(10), 'prime=', IS_PRIME(29));
+  PUT SKIP LIST('pal=', IS_PAL('level'), 'fact=', FACT(6), 'rev=', REV_STR('pli42'));
+  PUT SKIP LIST('bin=', BIN_DEC('101010'), 'gcd=', GCD(48, 18), 'guess=', GUESS_CHK(40, 42));
+
+  DO I = 1 TO 4;
+    DO J = I + 1 TO 5;
+      IF ARR(J) < ARR(I) THEN DO; T = ARR(I); ARR(I) = ARR(J); ARR(J) = T; END;
+    END;
+  END;
+  LO = ARR(1); HI = ARR(1);
+  DO I = 2 TO 5;
+    IF ARR(I) < LO THEN LO = ARR(I);
+    IF ARR(I) > HI THEN HI = ARR(I);
+  END;
+  DO I = 1 TO LENGTH(TXT);
+    J = RANK(SUBSTR(TXT, I, 1));
+    FREQ(J) = FREQ(J) + 1;
+  END;
+  PUT SKIP LIST('sorted=', ARR, 'min=', LO, 'max=', HI, 'freq_4=', FREQ(RANK('4')));
+  PUT SKIP LIST('c2f=', C_TO_F(100), 'parity=', EVEN_ODD(42), 'calc=', CALC(21, 2, '*'));
+
+  FIB: PROCEDURE(N) RETURNS(FIXED BIN(31));
+    DCL (N, A, B, K, TMP) FIXED BIN(31);
+    A = 0; B = 1;
+    DO K = 1 TO N; TMP = A + B; A = B; B = TMP; END;
+    RETURN(A);
+  END FIB;
+
+  IS_PRIME: PROCEDURE(N) RETURNS(BIT(1));
+    DCL (N, D) FIXED BIN(31);
+    IF N < 2 THEN RETURN('0'B);
+    DO D = 2 REPEAT(D + 1) WHILE(D * D <= N);
+      IF MOD(N, D) = 0 THEN RETURN('0'B);
+    END;
+    RETURN('1'B);
+  END IS_PRIME;
+
+  REV_STR: PROCEDURE(S) RETURNS(CHAR(64) VAR);
+    DCL S CHAR(64) VAR; DCL R CHAR(64) VAR INIT(''); DCL K FIXED BIN(31);
+    DO K = LENGTH(S) TO 1 BY -1; R = R || SUBSTR(S, K, 1); END;
+    RETURN(R);
+  END REV_STR;
+
+  IS_PAL: PROCEDURE(S) RETURNS(BIT(1));
+    DCL S CHAR(64) VAR;
+    RETURN(S = REV_STR(S));
+  END IS_PAL;
+
+  FACT: PROCEDURE(N) RETURNS(FIXED BIN(31));
+    DCL (N, R, K) FIXED BIN(31); R = 1;
+    DO K = 2 TO N; R = R * K; END;
+    RETURN(R);
+  END FACT;
+
+  BIN_DEC: PROCEDURE(B) RETURNS(FIXED BIN(31));
+    DCL B CHAR(64) VAR; DCL (K, V) FIXED BIN(31) INIT(0);
+    DO K = 1 TO LENGTH(B);
+      V = V * 2; IF SUBSTR(B, K, 1) = '1' THEN V = V + 1;
+    END;
+    RETURN(V);
+  END BIN_DEC;
+
+  GCD: PROCEDURE(A, B) RETURNS(FIXED BIN(31));
+    DCL (A, B, TMP) FIXED BIN(31);
+    DO WHILE(B ^= 0); TMP = MOD(A, B); A = B; B = TMP; END;
+    RETURN(A);
+  END GCD;
+
+  GUESS_CHK: PROCEDURE(G, TGT) RETURNS(CHAR(8) VAR);
+    DCL (G, TGT) FIXED BIN(31);
+    IF G < TGT THEN RETURN('higher');
+    IF G > TGT THEN RETURN('lower');
+    RETURN('correct');
+  END GUESS_CHK;
+
+  C_TO_F: PROCEDURE(C) RETURNS(FLOAT BIN(53));
+    DCL C FLOAT BIN(53); RETURN(C * 9.0 / 5.0 + 32.0);
+  END C_TO_F;
+
+  EVEN_ODD: PROCEDURE(N) RETURNS(CHAR(4) VAR);
+    DCL N FIXED BIN(31);
+    IF MOD(N, 2) = 0 THEN RETURN('even'); ELSE RETURN('odd');
+  END EVEN_ODD;
+
+  CALC: PROCEDURE(A, B, OP) RETURNS(FLOAT BIN(53));
+    DCL (A, B) FLOAT BIN(53); DCL OP CHAR(1);
+    SELECT(OP);
+      WHEN('+') RETURN(A + B);
+      WHEN('-') RETURN(A - B);
+      WHEN('*') RETURN(A * B);
+      WHEN('/') RETURN(A / B);
+    END;
+  END CALC;
+END SYNTAX42;
