@@ -288,6 +288,7 @@
     dailyStreak: 0,
     lastDailyDate: "",
     modeCorrect: {},
+    modeAnswered: {},
     unlocked: [],
     leaderboard: []
   });
@@ -308,6 +309,9 @@
       parsed.lastDailyDate = typeof parsed.lastDailyDate === "string" ? parsed.lastDailyDate : "";
       parsed.modeCorrect = parsed.modeCorrect && typeof parsed.modeCorrect === "object" && !Array.isArray(parsed.modeCorrect)
         ? parsed.modeCorrect
+        : {};
+      parsed.modeAnswered = parsed.modeAnswered && typeof parsed.modeAnswered === "object" && !Array.isArray(parsed.modeAnswered)
+        ? parsed.modeAnswered
         : {};
       parsed.unlocked = Array.isArray(parsed.unlocked)
         ? parsed.unlocked.filter(id => typeof id === "string")
@@ -528,13 +532,20 @@
   }
 
   function cardFilename(c) {
-    return c[1].split("/").pop();
+    if (!cardFilename.cache) cardFilename.cache = new Map();
+    if (!cardFilename.cache.has(c)) cardFilename.cache.set(c, c[1].split("/").pop());
+    return cardFilename.cache.get(c);
   }
 
   function cardTier(c) {
-    if (BEGINNER_NAMES.has(c[0])) return "beginner";
-    if ((c[4] || "").split("\n").length >= 18) return "intermediate";
-    return "expert";
+    if (!cardTier.cache) cardTier.cache = new Map();
+    if (cardTier.cache.has(c)) return cardTier.cache.get(c);
+    let tier;
+    if (BEGINNER_NAMES.has(c[0])) tier = "beginner";
+    else if ((c[4] || "").split("\n").length >= 18) tier = "intermediate";
+    else tier = "expert";
+    cardTier.cache.set(c, tier);
+    return tier;
   }
 
   function previewSnippet(c, maxLines = 16) {
@@ -797,6 +808,13 @@
     locked = false;
     const idx = roundResults.length;
     const q = roundQuestions[idx];
+    if (!q) {
+      stopTimer();
+      $("feedback-msg").textContent = "No questions are available. Please choose a valid mode and try again.";
+      $("feedback-msg").className = "feedback-msg bad";
+      $("next-btn").hidden = true;
+      return;
+    }
     $("round-label").textContent = (isDailyRound ? "DAILY " : "") + "QUESTION " + (idx + 1) + " / " + roundQuestions.length;
     $("score-label").textContent = roundScore + " / " + roundQuestions.length;
     $("question-prompt").textContent = q.prompt;
@@ -816,6 +834,8 @@
       return d;
     }));
 
+    $("choices-grid").setAttribute("role", "group");
+    $("choices-grid").setAttribute("aria-label", "Answer choices");
     $("choices-grid").replaceChildren(...q.options.map((opt, i) => {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -845,6 +865,7 @@
     const ok = selected === q.answer;
     roundResults.push(ok);
     state.totalAnswered += 1;
+    state.modeAnswered[q.mode] = (state.modeAnswered[q.mode] || 0) + 1;
 
     let gainedXp = 0;
     if (ok) {
@@ -1062,10 +1083,17 @@
   // Stats & Leaderboard
   function renderStats() {
     const acc = state.totalAnswered ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 0;
+    const modeNames = { language: "Language", output: "Output", syntax: "Syntax", error: "Error", mixed: "Daily" };
+    const modeAccuracies = Object.keys(modeNames).map(mode => {
+      const answered = state.modeAnswered[mode] || 0;
+      const correct = state.modeCorrect[mode] || 0;
+      return answered ? modeNames[mode] + " " + Math.round((correct / answered) * 100) + "%" : null;
+    }).filter(Boolean);
     const items = [
       ["Total XP", state.xp],
       ["Current / Best Streak", state.streak + " / " + state.bestStreak],
-      ["Accuracy", acc + "% (" + state.totalCorrect + "/" + state.totalAnswered + ")"]
+      ["Overall Accuracy", acc + "% (" + state.totalCorrect + "/" + state.totalAnswered + ")"],
+      ["Mode Accuracy", modeAccuracies.join(" · ") || "No mode data yet"]
     ];
     $("stats-cards").replaceChildren(...items.map(([label, val]) => {
       const d = document.createElement("div");
@@ -1133,33 +1161,49 @@
     btn.onclick = () => switchView(btn.dataset.view);
   });
   document.querySelectorAll("[data-theme-pick]").forEach(btn => {
+    btn.setAttribute("aria-pressed", btn.dataset.themePick === state.theme ? "true" : "false");
     btn.onclick = () => {
       state.theme = btn.dataset.themePick;
+      document.querySelectorAll("[data-theme-pick]").forEach(themeBtn => {
+        themeBtn.setAttribute("aria-pressed", themeBtn.dataset.themePick === state.theme ? "true" : "false");
+      });
       applyTheme();
       playSfx("click");
       saveState();
     };
   });
   document.querySelectorAll("[data-mode]").forEach(btn => {
+    btn.setAttribute("aria-pressed", btn.classList.contains("active") ? "true" : "false");
     btn.onclick = () => {
       selectedMode = btn.dataset.mode;
-      document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll("[data-mode]").forEach(b => {
+        b.classList.toggle("active", b === btn);
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
       playSfx("click");
       generateRound({ mode: selectedMode, diff: selectedDiff });
     };
   });
   document.querySelectorAll("[data-diff]").forEach(btn => {
+    btn.setAttribute("aria-pressed", btn.classList.contains("tier-active") ? "true" : "false");
     btn.onclick = () => {
       selectedDiff = btn.dataset.diff;
-      document.querySelectorAll("[data-diff]").forEach(b => b.classList.toggle("tier-active", b === btn));
+      document.querySelectorAll("[data-diff]").forEach(b => {
+        b.classList.toggle("tier-active", b === btn);
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
       playSfx("click");
       generateRound({ mode: selectedMode, diff: selectedDiff });
     };
   });
   document.querySelectorAll("[data-timer]").forEach(btn => {
+    btn.setAttribute("aria-pressed", btn.classList.contains("active") ? "true" : "false");
     btn.onclick = () => {
       selectedTimer = Number(btn.dataset.timer);
-      document.querySelectorAll("[data-timer]").forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll("[data-timer]").forEach(b => {
+        b.classList.toggle("active", b === btn);
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
       playSfx("click");
       if (!$("view-play").hidden && !$("round-stage").hidden && !locked) startTimer();
     };
@@ -1261,10 +1305,22 @@
     } else if (e.key.toLowerCase() === "r") {
       switchView("discover");
       showRandomLanguage();
+    } else if (e.key.toLowerCase() === "p") {
+      toggleTimerPause();
     } else if (!$("view-play").hidden && !$("round-stage").hidden) {
       if (!locked && /^[1-4]$/.test(e.key)) {
         const btn = $("choices-grid").children[Number(e.key) - 1];
         if (btn) btn.click();
+      } else if (!locked && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
+        e.preventDefault();
+        const choices = [...$("choices-grid").children];
+        if (!choices.length) return;
+        const current = choices.indexOf(document.activeElement);
+        const forward = e.key === "ArrowRight" || e.key === "ArrowDown";
+        const next = current < 0
+          ? 0
+          : (current + (forward ? 1 : -1) + choices.length) % choices.length;
+        choices[next].focus();
       } else if (locked && e.key === "Enter") {
         e.preventDefault();
         $("next-btn").click();
@@ -1281,5 +1337,10 @@
   renderDaily();
   if (cards.length) {
     generateRound({ mode: "language", diff: "intermediate" });
+  } else {
+    $("round-stage").hidden = true;
+    $("summary-heading").textContent = "Language data unavailable";
+    $("round-summary").hidden = false;
+    $("summary-stats").textContent = "No language cards could be loaded. Rebuild the offline data and reload the page.";
   }
 })();
