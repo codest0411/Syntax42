@@ -630,7 +630,11 @@
   let timerId = null;
   let timeLeft = 0;
   let timeMax = 30;
+  let timerPaused = false;
+  let timerAutoPaused = false;
   let currentCodeRaw = "";
+  let roundXpEarned = 0;
+  let roundDailyBonus = 0;
 
   function stopTimer() {
     if (timerId) {
@@ -641,11 +645,20 @@
 
   function startTimer() {
     stopTimer();
+    timerPaused = false;
+    timerAutoPaused = false;
+    if ($("timer-pause-btn")) {
+      $("timer-pause-btn").hidden = false;
+      $("timer-pause-btn").textContent = "Pause";
+      $("timer-pause-btn").setAttribute("aria-pressed", "false");
+      $("timer-pause-btn").setAttribute("aria-label", "Pause timer");
+    }
     const limit = Number(selectedTimer);
     timeMax = limit;
     if (!limit) {
       $("timer-wrap").hidden = true;
       $("timer-label").textContent = "Untimed";
+      if ($("timer-pause-btn")) $("timer-pause-btn").hidden = true;
       return;
     }
     $("timer-wrap").hidden = false;
@@ -668,7 +681,7 @@
   }
 
   function resumeTimer() {
-    if (locked || timeMax <= 0 || timeLeft <= 0) return;
+    if (locked || timerPaused || timeMax <= 0 || timeLeft <= 0) return;
     stopTimer();
     $("timer-wrap").hidden = false;
     $("timer-label").textContent = timeLeft + "s";
@@ -685,6 +698,24 @@
         handleTimeout();
       }
     }, 1000);
+  }
+
+  function toggleTimerPause() {
+    if (!timeMax || locked) return;
+    timerPaused = !timerPaused;
+    if (timerPaused) {
+      timerAutoPaused = false;
+      stopTimer();
+      $("timer-pause-btn").textContent = "Resume";
+      $("timer-pause-btn").setAttribute("aria-pressed", "true");
+      $("timer-pause-btn").setAttribute("aria-label", "Resume timer");
+      $("timer-label").textContent = timeLeft + "s paused";
+    } else {
+      $("timer-pause-btn").textContent = "Pause";
+      $("timer-pause-btn").setAttribute("aria-pressed", "false");
+      $("timer-pause-btn").setAttribute("aria-label", "Pause timer");
+      resumeTimer();
+    }
   }
 
   function buildLanguageQuestion(card, pool, rng) {
@@ -725,6 +756,8 @@
     roundDiff = diff;
     roundResults = [];
     roundScore = 0;
+    roundXpEarned = 0;
+    roundDailyBonus = 0;
 
     let pool = cards.filter(c => {
       const t = cardTier(c);
@@ -787,6 +820,8 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "choice-btn";
+      btn.setAttribute("aria-label", "Answer " + (i + 1) + ": " + opt);
+      btn.setAttribute("aria-describedby", "question-prompt");
       const kbd = document.createElement("span");
       kbd.className = "choice-key";
       kbd.textContent = String(i + 1);
@@ -822,6 +857,7 @@
       const timeBonus = timeMax > 0 ? Math.round((timeLeft / timeMax) * 10) : 0;
       gainedXp = diffMult + timeBonus + Math.min(state.streak * 2, 20);
       state.xp += gainedXp;
+      roundXpEarned += gainedXp;
       playSfx("good");
       popPill("xp-pill");
       popPill("streak-pill");
@@ -860,7 +896,6 @@
     $("round-summary").hidden = false;
     const total = roundQuestions.length;
     $("summary-heading").textContent = roundScore + " / " + total + " Correct";
-    const earned = roundScore * 15;
     $("summary-stats").textContent = "Accuracy: " + Math.round((roundScore / total) * 100) + "% · Best streak: " + state.bestStreak + " · Total XP: " + state.xp;
 
     if (roundScore === total && total >= 10) {
@@ -875,13 +910,14 @@
       state.dailyStreak += 1;
       state.lastDailyDate = todayKey();
       state.xp += 50;
+      roundDailyBonus = 50;
     }
     state.leaderboard.push({
       mode: isDailyRound ? "daily" : roundMode,
       diff: roundDiff,
       score: roundScore + "/" + total,
       pct: Math.round((roundScore / total) * 100),
-      xp: earned,
+      xp: roundXpEarned + roundDailyBonus,
       date: todayKey()
     });
     state.leaderboard.sort((a, b) => b.pct - a.pct || b.xp - a.xp);
@@ -1079,6 +1115,7 @@
   function switchView(name) {
     stopTimer();
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+    document.querySelectorAll(".tab-btn").forEach(b => b.setAttribute("aria-selected", b.dataset.view === name ? "true" : "false"));
     ["play", "daily", "discover", "explorer", "compare", "stats"].forEach(v => {
       $("view-" + v).hidden = v !== name;
     });
@@ -1091,6 +1128,8 @@
 
   // Event bindings
   document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", btn.classList.contains("active") ? "true" : "false");
     btn.onclick = () => switchView(btn.dataset.view);
   });
   document.querySelectorAll("[data-theme-pick]").forEach(btn => {
@@ -1153,6 +1192,7 @@
     generateRound({ mode: "mixed", diff: "intermediate", count: 5, rng: seededRng(todayKey()), daily: true });
   };
   $("copy-play-btn").onclick = () => copyText(currentCodeRaw, $("copy-play-btn"));
+  $("timer-pause-btn").onclick = toggleTimerPause;
   $("random-lang-btn").onclick = showRandomLanguage;
   $("copy-discover-btn").onclick = () => currentDiscover && copyText(currentDiscover[4], $("copy-discover-btn"));
   $("explorer-search").oninput = renderExplorer;
@@ -1173,6 +1213,33 @@
     renderStats();
     renderDaily();
   };
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (timeMax && !locked && !timerPaused) {
+        timerPaused = true;
+        timerAutoPaused = true;
+        stopTimer();
+        if ($("timer-pause-btn")) {
+          $("timer-pause-btn").textContent = "Resume";
+          $("timer-pause-btn").setAttribute("aria-pressed", "true");
+          $("timer-pause-btn").setAttribute("aria-label", "Resume timer");
+        }
+        $("timer-label").textContent = timeLeft + "s paused";
+      }
+    } else if (!$("view-play").hidden && !$("round-stage").hidden) {
+      if (timerAutoPaused) {
+        timerPaused = false;
+        timerAutoPaused = false;
+        if ($("timer-pause-btn")) {
+          $("timer-pause-btn").textContent = "Pause";
+          $("timer-pause-btn").setAttribute("aria-pressed", "false");
+          $("timer-pause-btn").setAttribute("aria-label", "Pause timer");
+        }
+      }
+      resumeTimer();
+    }
+  });
 
   document.addEventListener("keydown", e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;

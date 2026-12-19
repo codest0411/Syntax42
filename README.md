@@ -18,7 +18,7 @@ Each language lives in its own dedicated source directory under `deck/`, using n
 - **Random Language Discovery**: Instantly jump into a random language implementation with metadata and syntax highlighting.
 - **Searchable Language Explorer**: Filter all cataloged programming languages by name, file extension, or Linguist parent group.
 - **Side-by-Side Comparison**: Compare any two programming languages directly with syntax highlighting and one-click code copy.
-- **Progression & Accessibility**: XP, levels, streaks, achievements, local leaderboard, configurable countdown timer, dark/light themes, keyboard shortcuts (`1`–`4`, `Enter`, `/`, `R`, `T`), and full offline persistence via `localStorage`.
+- **Progression & Accessibility**: XP, levels, streaks, achievements, local leaderboard, configurable and pausable countdown timer, dark/light themes, keyboard shortcuts (`1`–`4`, `Enter`, `/`, `R`, `T`), responsive two-column mobile navigation, and full offline persistence via `localStorage`.
 
 ## Installation & Local Setup
 
