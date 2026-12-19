@@ -1,1 +1,48 @@
+MODULE Syntax42;
+
 score() = 6 * 7;
+
+fib(INTEGER n) = RECURSION INTEGER x = IF n <= 0 THEN 0 ELSE IF n == 1 THEN 1 ELSE fib(n - 1) + fib(n - 2);
+factorial(INTEGER n) = IF n <= 1 THEN 1 ELSE n * factorial(n - 1);
+gcd(INTEGER a, INTEGER b) = IF b == 0 THEN a ELSE gcd(b, MOD(a, b));
+
+guessCheck(INTEGER secret, INTEGER guess) =
+    IF guess < secret THEN 'higher'
+    ELSE IF guess > secret THEN 'lower'
+    ELSE 'correct';
+
+cToF(NUMERIC[10,2] c) = c * 9.0 / 5.0 + 32.0;
+fToC(NUMERIC[10,2] f) = (f - 32.0) * 5.0 / 9.0;
+evenOrOdd(INTEGER n) = IF MOD(n, 2) == 0 THEN 'even' ELSE 'odd';
+
+calc(NUMERIC[12,2] a, NUMERIC[12,2] b, STRING[1] op) = CASE
+    WHEN op == '+' THEN a + b
+    WHEN op == '-' THEN a - b
+    WHEN op == '*' THEN a * b
+    WHEN op == '/' AND b != 0 THEN a / b
+    ELSE 0.0;
+
+isPrime(INTEGER n) {
+    LOCAL prime = BOOLEAN;
+    prime() <- n >= 2;
+    FOR INTEGER d = 2; d * d <= n; d <- d + 1 DO {
+        IF MOD(n, d) == 0 THEN prime() <- NULL;
+    }
+    RETURN prime();
+}
+
+CLASS NumberItem 'Number';
+value = DATA INTEGER (NumberItem);
+minValue() = GROUP MIN value(NumberItem i);
+maxValue() = GROUP MAX value(NumberItem i);
+
+runDemo() {
+    MESSAGE CONCAT ', ',
+        STRING(score()),
+        STRING(factorial(5)),
+        STRING(gcd(42, 30)),
+        guessCheck(42, 30),
+        evenOrOdd(42),
+        STRING(cToF(100.0)),
+        STRING(calc(6.0, 7.0, '*'));
+}
