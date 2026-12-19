@@ -1,1 +1,78 @@
-def score = 6 * 7;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+module Score {
+  Answer() : int { 6 * 7 }
+
+  Fib(n : int) : int {
+    mutable a = 0; mutable b = 1;
+    for (mutable i = 0; i < n; i++) { def t = a + b; a = b; b = t; }
+    a
+  }
+
+  IsPrime(n : int) : bool {
+    if (n < 2) false
+    else {
+      mutable ok = true;
+      for (mutable d = 2; d * d <= n && ok; d++) when (n % d == 0) ok = false;
+      ok
+    }
+  }
+
+  ReverseStr(s : string) : string {
+    def chars = s.ToCharArray();
+    Array.Reverse(chars);
+    string(chars)
+  }
+
+  IsPalindrome(s : string) : bool { s == ReverseStr(s) }
+
+  Factorial(n : int) : long {
+    mutable r = 1L;
+    for (mutable i = 2; i <= n; i++) r *= i;
+    r
+  }
+
+  BinToDec(bits : string) : int { Convert.ToInt32(bits, 2) }
+
+  SortList(xs : list[int]) : list[int] { xs.Sort((a, b) => a.CompareTo(b)) }
+
+  Gcd(a0 : int, b0 : int) : int {
+    mutable a = Math.Abs(a0); mutable b = Math.Abs(b0);
+    while (b != 0) { def t = a % b; a = b; b = t; }
+    a
+  }
+
+  GuessCheck(secret : int, guess : int) : string {
+    if (guess < secret) "higher" else if (guess > secret) "lower" else "correct"
+  }
+
+  MinMax(xs : list[int]) : int * int { (xs.Min(), xs.Max()) }
+
+  CharFreq(s : string) : Dictionary[char, int] {
+    def counts = Dictionary();
+    foreach (c in s) counts[c] = if (counts.ContainsKey(c)) counts[c] + 1 else 1;
+    counts
+  }
+
+  CtoF(c : double) : double { c * 9.0 / 5.0 + 32.0 }
+  FtoC(f : double) : double { (f - 32.0) * 5.0 / 9.0 }
+  IsEven(n : int) : bool { n % 2 == 0 }
+
+  Calc(a : double, b : double, op : string) : double {
+    match (op) {
+      | "+" => a + b | "-" => a - b | "*" => a * b
+      | "/" => if (b != 0.0) a / b else 0.0 | _ => 0.0
+    }
+  }
+
+  Main() : void {
+    def nums = [9, 3, 7, 1, 5];
+    def (mn, mx) = MinMax(nums);
+    def freq = CharFreq("nemerle");
+    Console.WriteLine($"$(Answer()) $(Fib(10)) $(IsPrime(17)) $(IsPalindrome(\"radar\")) $(Factorial(6))");
+    Console.WriteLine($"$(ReverseStr(\"Nemerle\")) $(BinToDec(\"101010\")) $(SortList(nums)) $(Gcd(84, 30))");
+    Console.WriteLine($"$(GuessCheck(42, 40)) $mn/$mx $(freq['e']) $(CtoF(25.0)) $(FtoC(77.0)) $(IsEven(42)) $(Calc(6.0, 7.0, \"*\"))");
+  }
+}

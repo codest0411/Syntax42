@@ -1,2 +1,38 @@
+<%
+  answer = 6 * 7
+  rooms = [{ id: 1, name: "Auditorium", temp_c: 22.0 }, { id: 2, name: "Lab", temp_c: 25.0 }]
+  def fib(n)
+    a, b = 0, 1
+    n.times { a, b = b, a + b }
+    a
+  end
+  def c_to_f(c) = (c * 9.0 / 5.0 + 32.0).round(1)
+%>PROGRAM_NAME='Syntax42_Gen'
+
+DEFINE_DEVICE
+<% rooms.each do |room| -%>
+dvTP_<%= room[:id] %>      = <%= 10000 + room[:id] %>:1:0
+dvDisplay_<%= room[:id] %> = <%= 5000 + room[:id] %>:1:0
+<% end -%>
+
 DEFINE_CONSTANT
-INTEGER SCORE = <%= 6 * 7 %>
+INTEGER ANSWER     = <%= answer %>
+INTEGER FIB_10     = <%= fib(10) %>
+INTEGER FACT_6     = <%= (1..6).reduce(1, :*) %>
+INTEGER GCD_84_30  = <%= 84.gcd(30) %>
+
+DEFINE_FUNCTION CHAR IsEven(INTEGER n)
+{
+    RETURN (n % 2) == 0;
+}
+
+DEFINE_EVENT
+<% rooms.each do |room| -%>
+BUTTON_EVENT[dvTP_<%= room[:id] %>, 1]
+{
+    PUSH:
+    {
+        SEND_STRING dvDisplay_<%= room[:id] %>, "'<%= room[:name] %>: 42=', ITOA(ANSWER), ' Temp=<%= c_to_f(room[:temp_c]) %>F'"
+    }
+}
+<% end -%>
