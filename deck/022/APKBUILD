@@ -1,1 +1,70 @@
-pkgname=score
+# Maintainer: Syntax42 Maintainers <maintainers@syntax42.example>
+pkgname=syntax42
+pkgver=1.0.0
+pkgrel=0
+pkgdesc="Syntax42 polyglot challenge suite"
+url="https://example.org/syntax42"
+arch="noarch"
+license="MIT"
+depends="busybox"
+source="$pkgname-$pkgver.tar.gz"
+
+_answer42() {
+	echo $((6 * 7))
+}
+
+_fibonacci() {
+	local n="$1" a=0 b=1 i=0 next
+	while [ "$i" -lt "$n" ]; do
+		next=$((a + b))
+		a=$b
+		b=$next
+		i=$((i + 1))
+	done
+	echo "$a"
+}
+
+_is_prime() {
+	local n="$1" d=2
+	[ "$n" -lt 2 ] && echo "false" && return
+	while [ $((d * d)) -le "$n" ]; do
+		[ $((n % d)) -eq 0 ] && echo "false" && return
+		d=$((d + 1))
+	done
+	echo "true"
+}
+
+_factorial() {
+	local n="$1" acc=1 i=2
+	while [ "$i" -le "$n" ]; do
+		acc=$((acc * i))
+		i=$((i + 1))
+	done
+	echo "$acc"
+}
+
+_gcd() {
+	local a="$1" b="$2" t
+	while [ "$b" -ne 0 ]; do
+		t=$((a % b))
+		a=$b
+		b=$t
+	done
+	echo "$a"
+}
+
+build() {
+	[ "$(_answer42)" -eq 42 ]
+}
+
+check() {
+	[ "$(_fibonacci 8)" -eq 21 ] || return 1
+	[ "$(_is_prime 17)" = "true" ] || return 1
+	[ "$(_factorial 6)" -eq 720 ] || return 1
+	[ "$(_gcd 42 30)" -eq 6 ] || return 1
+}
+
+package() {
+	install -d "$pkgdir/usr/share/$pkgname"
+	printf 'answer=%s\n' "$(_answer42)" > "$pkgdir/usr/share/$pkgname/score.txt"
+}
