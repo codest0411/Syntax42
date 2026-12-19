@@ -1,1 +1,76 @@
-EXEC SQL SELECT 6 * 7 INTO :score FROM dual;
+#include <stdio.h>
+#include <string.h>
+
+EXEC SQL INCLUDE sqlca;
+
+EXEC SQL BEGIN DECLARE SECTION;
+    int score;
+    int guess_val = 40;
+    char parity[8];
+EXEC SQL END DECLARE SECTION;
+
+int fib(int n) {
+    int a = 0, b = 1;
+    for (int i = 0; i < n; i++) { int t = a + b; a = b; b = t; }
+    return a;
+}
+
+int is_prime(int n) {
+    if (n < 2) return 0;
+    for (int d = 2; d * d <= n; d++) if (n % d == 0) return 0;
+    return 1;
+}
+
+void reverse_str(const char *s, char *out) {
+    size_t n = strlen(s);
+    for (size_t i = 0; i < n; i++) out[i] = s[n - 1 - i];
+    out[n] = '\0';
+}
+
+int is_palindrome(const char *s) {
+    size_t n = strlen(s);
+    for (size_t i = 0; i < n / 2; i++) if (s[i] != s[n - 1 - i]) return 0;
+    return 1;
+}
+
+long factorial(int n) { long r = 1; for (int i = 2; i <= n; i++) r *= i; return r; }
+
+int bin_to_dec(const char *b) {
+    int v = 0;
+    for (size_t i = 0; b[i]; i++) v = v * 2 + (b[i] == '1');
+    return v;
+}
+
+int gcd(int a, int b) {
+    while (b) { int t = a % b; a = b; b = t; }
+    return a;
+}
+
+double calc(double a, double b, char op) {
+    switch (op) {
+        case '+': return a + b; case '-': return a - b;
+        case '*': return a * b; case '/': return b != 0 ? a / b : 0.0;
+    }
+    return 0.0;
+}
+
+int main(void) {
+    EXEC SQL SELECT 6 * 7,
+        CASE WHEN MOD(42, 2) = 0 THEN 'even' ELSE 'odd' END
+        INTO :score, :parity FROM dual;
+
+    int nums[5] = {9, 2, 7, 4, 1}, freq[256] = {0};
+    for (int i = 0; i < 4; i++)
+        for (int j = i + 1; j < 5; j++)
+            if (nums[j] < nums[i]) { int t = nums[i]; nums[i] = nums[j]; nums[j] = t; }
+    const char *txt = "syntax42";
+    for (size_t i = 0; txt[i]; i++) freq[(unsigned char)txt[i]]++;
+    char rev[32];
+    reverse_str("proc42", rev);
+    printf("score=%d fib=%d prime=%d pal=%d fact=%ld\n", score, fib(10), is_prime(29), is_palindrome("radar"), factorial(6));
+    printf("rev=%s bin=%d min=%d max=%d gcd=%d\n", rev, bin_to_dec("101010"), nums[0], nums[4], gcd(48, 18));
+    printf("guess=%s freq4=%d c2f=%.1f parity=%s calc=%.1f\n",
+        guess_val < score ? "higher" : (guess_val > score ? "lower" : "correct"),
+        freq['4'], 100.0 * 9.0 / 5.0 + 32.0, parity, calc(21.0, 2.0, '*'));
+    return 0;
+}

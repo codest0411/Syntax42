@@ -1,1 +1,5 @@
-web: python -m http.server $PORT
+# Syntax42 service process definitions
+release: python -c "assert 6 * 7 == 42; print('release check: score=42')"
+web: python -m http.server ${PORT:-8042}
+worker: python -c "a,b=0,1; [exec('a,b=b,a+b') for _ in range(10)]; print('fib10=', a)"
+clock: python -c "print('parity=', 'even' if 42 % 2 == 0 else 'odd')"
