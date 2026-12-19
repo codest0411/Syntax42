@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="synthwave">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +8,7 @@
 </head>
 <body>
   <div class="bg-stage" aria-hidden="true">
+    <div class="bg-grid"></div>
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
     <div class="orb orb-3"></div>
@@ -24,18 +25,29 @@
           <div class="brand-sub" id="deck-subtitle">Polyglot Programming Discovery Game</div>
         </div>
       </div>
-      <div class="hud-pills">
-        <span class="pill pill-gold" id="xp-pill">XP <strong id="hud-xp">0</strong></span>
-        <span class="pill" id="level-pill">Level <strong id="hud-level">1</strong></span>
+
+      <div class="hud-right">
+        <div class="xp-bar-box" id="xp-pill">
+          <div class="xp-bar-head">
+            <span>LV <strong id="hud-level">1</strong></span>
+            <span><strong id="hud-xp">0</strong> XP</span>
+          </div>
+          <div class="xp-meter"><div class="xp-meter-fill" id="xp-meter-fill"></div></div>
+        </div>
         <span class="pill" id="streak-pill">Streak <strong id="hud-streak">0</strong></span>
-        <span class="pill">Daily <strong id="hud-daily">0</strong></span>
+        <span class="pill pill-gold">Daily <strong id="hud-daily">0</strong></span>
+        <div class="theme-swatches" role="group" aria-label="Color themes">
+          <button class="theme-dot active" data-theme-pick="synthwave" title="Synthwave Sunset (T)" style="background:linear-gradient(135deg,#ff2a85,#ffbe0b)" type="button"></button>
+          <button class="theme-dot" data-theme-pick="volt" title="Volt Emerald (T)" style="background:linear-gradient(135deg,#00f5d4,#0b3b34)" type="button"></button>
+          <button class="theme-dot" data-theme-pick="solar" title="Solar Flare (T)" style="background:linear-gradient(135deg,#ff6b00,#ffd000)" type="button"></button>
+          <button class="theme-dot" data-theme-pick="paper" title="Paper Arcade Light (T)" style="background:linear-gradient(135deg,#fbf4e6,#ff3366)" type="button"></button>
+        </div>
         <button class="btn btn-sm" id="sound-toggle" type="button" title="Toggle game sound effects">SFX: On</button>
-        <button class="btn btn-sm" id="theme-toggle" type="button" title="Toggle theme (T)">Light Mode</button>
       </div>
     </header>
 
     <nav class="nav-tabs" aria-label="Main views">
-      <button class="tab-btn active" data-view="play" type="button">Play</button>
+      <button class="tab-btn active" data-view="play" type="button">Play Arena</button>
       <button class="tab-btn" data-view="daily" type="button">Daily Challenge</button>
       <button class="tab-btn" data-view="discover" type="button">Random Discovery</button>
       <button class="tab-btn" data-view="explorer" type="button">Language Explorer</button>
@@ -45,36 +57,35 @@
 
     <main>
       <section id="view-play" class="panel">
-        <div class="controls-bar">
-          <div class="control-group">
-            <label for="mode-select">Mode</label>
-            <select id="mode-select">
-              <option value="language">Guess the Language</option>
-              <option value="output">Guess the Output</option>
-              <option value="syntax">Identify Correct Syntax</option>
-              <option value="error">Find the Error</option>
-            </select>
-            <label for="diff-select">Difficulty</label>
-            <select id="diff-select">
-              <option value="beginner">Beginner</option>
-              <option value="intermediate" selected>Intermediate</option>
-              <option value="expert">Expert</option>
-            </select>
-            <label for="timer-select">Timer</label>
-            <select id="timer-select">
-              <option value="30" selected>30s</option>
-              <option value="15">15s</option>
-              <option value="0">Untimed</option>
-            </select>
+        <div class="ux-deck-bar">
+          <div class="seg-group" role="group" aria-label="Game Mode">
+            <span class="seg-label">Mode</span>
+            <button class="seg-btn active" data-mode="language" type="button">Guess the Language</button>
+            <button class="seg-btn" data-mode="output" type="button">Guess Output</button>
+            <button class="seg-btn" data-mode="syntax" type="button">Correct Syntax</button>
+            <button class="seg-btn" data-mode="error" type="button">Find Error</button>
           </div>
-          <button class="btn btn-primary" id="new-round-btn" type="button">New Round</button>
+          <div class="seg-group" role="group" aria-label="Difficulty">
+            <span class="seg-label">Tier</span>
+            <button class="seg-btn" data-diff="beginner" type="button">Beginner</button>
+            <button class="seg-btn tier-active" data-diff="intermediate" type="button">Intermediate</button>
+            <button class="seg-btn" data-diff="expert" type="button">Expert</button>
+          </div>
+          <div class="seg-group" role="group" aria-label="Timer">
+            <span class="seg-label">Timer</span>
+            <button class="seg-btn active" data-timer="30" type="button">30s</button>
+            <button class="seg-btn" data-timer="15" type="button">15s</button>
+            <button class="seg-btn" data-timer="0" type="button">Untimed</button>
+          </div>
+          <button class="btn btn-primary btn-sm" id="new-round-btn" type="button">New Round</button>
         </div>
 
         <div id="round-stage">
           <div class="progress-row">
             <span id="round-label">QUESTION 1 / 10</span>
+            <span class="combo-badge" id="combo-badge" hidden>2x COMBO</span>
             <span id="timer-label">30s</span>
-            <span id="score-label">0 pts</span>
+            <span id="score-label">0 / 10</span>
           </div>
           <div class="track" id="progress-track"></div>
           <div class="timer-wrap" id="timer-wrap"><div class="timer-bar" id="timer-bar"></div></div>
@@ -187,7 +198,7 @@
 
     <footer class="footer">
       <span id="footer-count">Loading language deck...</span>
-      <span>Shortcuts: 1–4 Answer · Enter Next · / Search · R Random · T Theme</span>
+      <span>Shortcuts: 1–4 Answer · Enter Next · / Search · R Random · T Cycle Theme</span>
     </footer>
   </div>
   <script src="web/data.js"></script>

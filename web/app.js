@@ -273,8 +273,10 @@
     }
   ];
 
+  const THEMES = ["synthwave", "volt", "solar", "paper"];
+
   const defaultState = () => ({
-    theme: "dark",
+    theme: "synthwave",
     sound: true,
     xp: 0,
     streak: 0,
@@ -294,7 +296,11 @@
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaultState();
-      return Object.assign(defaultState(), JSON.parse(raw));
+      const parsed = Object.assign(defaultState(), JSON.parse(raw));
+      if (parsed.theme === "dark") parsed.theme = "synthwave";
+      if (parsed.theme === "light") parsed.theme = "paper";
+      if (!THEMES.includes(parsed.theme)) parsed.theme = "synthwave";
+      return parsed;
     } catch {
       return defaultState();
     }
@@ -514,8 +520,11 @@
   }
 
   function applyTheme() {
-    document.documentElement.setAttribute("data-theme", state.theme);
-    $("theme-toggle").textContent = state.theme === "dark" ? "Light Mode" : "Dark Mode";
+    const t = THEMES.includes(state.theme) ? state.theme : "synthwave";
+    document.documentElement.setAttribute("data-theme", t);
+    document.querySelectorAll("[data-theme-pick]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.themePick === t);
+    });
     if ($("sound-toggle")) {
       $("sound-toggle").textContent = state.sound ? "SFX: On" : "SFX: Off";
     }
@@ -527,6 +536,13 @@
     $("hud-level").textContent = level;
     $("hud-streak").textContent = state.streak;
     $("hud-daily").textContent = state.dailyStreak;
+    if ($("xp-meter-fill")) {
+      $("xp-meter-fill").style.width = ((state.xp % 150) / 150) * 100 + "%";
+    }
+    if ($("combo-badge")) {
+      $("combo-badge").hidden = state.streak < 2;
+      $("combo-badge").textContent = state.streak + "x COMBO";
+    }
     if ($("streak-pill")) {
       $("streak-pill").classList.toggle("pill-hot", state.streak >= 3);
     }
@@ -559,6 +575,9 @@
   let roundScore = 0;
   let roundMode = "language";
   let roundDiff = "intermediate";
+  let selectedMode = "language";
+  let selectedDiff = "intermediate";
+  let selectedTimer = 30;
   let isDailyRound = false;
   let locked = false;
   let timerId = null;
@@ -575,7 +594,7 @@
 
   function startTimer() {
     stopTimer();
-    const limit = Number($("timer-select").value);
+    const limit = Number(selectedTimer);
     timeMax = limit;
     if (!limit) {
       $("timer-wrap").hidden = true;
@@ -1006,12 +1025,38 @@
   document.querySelectorAll(".tab-btn").forEach(btn => {
     btn.onclick = () => switchView(btn.dataset.view);
   });
-  $("theme-toggle").onclick = () => {
-    state.theme = state.theme === "dark" ? "light" : "dark";
-    applyTheme();
-    playSfx("click");
-    saveState();
-  };
+  document.querySelectorAll("[data-theme-pick]").forEach(btn => {
+    btn.onclick = () => {
+      state.theme = btn.dataset.themePick;
+      applyTheme();
+      playSfx("click");
+      saveState();
+    };
+  });
+  document.querySelectorAll("[data-mode]").forEach(btn => {
+    btn.onclick = () => {
+      selectedMode = btn.dataset.mode;
+      document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("active", b === btn));
+      playSfx("click");
+      generateRound({ mode: selectedMode, diff: selectedDiff });
+    };
+  });
+  document.querySelectorAll("[data-diff]").forEach(btn => {
+    btn.onclick = () => {
+      selectedDiff = btn.dataset.diff;
+      document.querySelectorAll("[data-diff]").forEach(b => b.classList.toggle("tier-active", b === btn));
+      playSfx("click");
+      generateRound({ mode: selectedMode, diff: selectedDiff });
+    };
+  });
+  document.querySelectorAll("[data-timer]").forEach(btn => {
+    btn.onclick = () => {
+      selectedTimer = Number(btn.dataset.timer);
+      document.querySelectorAll("[data-timer]").forEach(b => b.classList.toggle("active", b === btn));
+      playSfx("click");
+      if (!$("view-play").hidden && !$("round-stage").hidden && !locked) startTimer();
+    };
+  });
   if ($("sound-toggle")) {
     $("sound-toggle").onclick = () => {
       state.sound = !state.sound;
@@ -1021,8 +1066,8 @@
     };
   }
   $("new-round-btn").onclick = () => generateRound({
-    mode: $("mode-select").value,
-    diff: $("diff-select").value
+    mode: selectedMode,
+    diff: selectedDiff
   });
   $("play-again-btn").onclick = () => generateRound({
     mode: roundMode,
@@ -1072,7 +1117,11 @@
     }
     if (inInput) return;
     if (e.key.toLowerCase() === "t") {
-      $("theme-toggle").click();
+      const nextIdx = (THEMES.indexOf(state.theme) + 1) % THEMES.length;
+      state.theme = THEMES[nextIdx];
+      applyTheme();
+      playSfx("click");
+      saveState();
     } else if (e.key.toLowerCase() === "r") {
       switchView("discover");
       showRandomLanguage();
