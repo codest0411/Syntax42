@@ -296,10 +296,39 @@
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaultState();
-      const parsed = Object.assign(defaultState(), JSON.parse(raw));
+      const saved = JSON.parse(raw);
+      if (!saved || typeof saved !== "object" || Array.isArray(saved)) return defaultState();
+      const parsed = Object.assign(defaultState(), saved);
+      const defaults = defaultState();
+      const numericKeys = ["xp", "streak", "bestStreak", "totalAnswered", "totalCorrect", "perfectRounds", "dailyCompleted", "dailyStreak"];
+      numericKeys.forEach(key => {
+        parsed[key] = Number.isInteger(parsed[key]) && parsed[key] >= 0 ? parsed[key] : defaults[key];
+      });
+      parsed.sound = typeof parsed.sound === "boolean" ? parsed.sound : defaults.sound;
+      parsed.lastDailyDate = typeof parsed.lastDailyDate === "string" ? parsed.lastDailyDate : "";
+      parsed.modeCorrect = parsed.modeCorrect && typeof parsed.modeCorrect === "object" && !Array.isArray(parsed.modeCorrect)
+        ? parsed.modeCorrect
+        : {};
+      parsed.unlocked = Array.isArray(parsed.unlocked)
+        ? parsed.unlocked.filter(id => typeof id === "string")
+        : [];
+      parsed.leaderboard = Array.isArray(parsed.leaderboard)
+        ? parsed.leaderboard.filter(row => row && typeof row === "object")
+        : [];
       if (parsed.theme === "dark") parsed.theme = "synthwave";
       if (parsed.theme === "light") parsed.theme = "paper";
       if (!THEMES.includes(parsed.theme)) parsed.theme = "synthwave";
+
+      if (parsed.lastDailyDate) {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yesterdayKey = yesterday.getFullYear() + "-" + String(yesterday.getMonth() + 1).padStart(2, "0") + "-" + String(yesterday.getDate()).padStart(2, "0");
+        if (parsed.lastDailyDate !== todayKey() && parsed.lastDailyDate !== yesterdayKey) {
+          parsed.dailyStreak = 0;
+        }
+      } else {
+        parsed.dailyStreak = 0;
+      }
       return parsed;
     } catch {
       return defaultState();
@@ -562,10 +591,28 @@
       btn.textContent = "Copied!";
       setTimeout(() => { btn.textContent = orig; }, 1200);
     };
+    const failed = () => {
+      btn.textContent = "Copy unavailable";
+      setTimeout(() => { btn.textContent = orig; }, 1200);
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done).catch(done);
+      navigator.clipboard.writeText(text).then(done).catch(failed);
     } else {
-      done();
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        const copied = document.execCommand("copy");
+        textarea.remove();
+        if (copied) done();
+        else failed();
+      } catch {
+        failed();
+      }
     }
   }
 
@@ -606,6 +653,26 @@
     timeLeft = limit;
     $("timer-label").textContent = timeLeft + "s";
     $("timer-bar").style.width = "100%";
+    timerId = setInterval(() => {
+      timeLeft -= 1;
+      $("timer-label").textContent = Math.max(0, timeLeft) + "s";
+      $("timer-bar").style.width = Math.max(0, (timeLeft / timeMax) * 100) + "%";
+      if (timeLeft <= 5 && timeLeft > 0) {
+        $("timer-wrap").classList.add("urgent");
+      }
+      if (timeLeft <= 0) {
+        stopTimer();
+        handleTimeout();
+      }
+    }, 1000);
+  }
+
+  function resumeTimer() {
+    if (locked || timeMax <= 0 || timeLeft <= 0) return;
+    stopTimer();
+    $("timer-wrap").hidden = false;
+    $("timer-label").textContent = timeLeft + "s";
+    $("timer-bar").style.width = Math.max(0, (timeLeft / timeMax) * 100) + "%";
     timerId = setInterval(() => {
       timeLeft -= 1;
       $("timer-label").textContent = Math.max(0, timeLeft) + "s";
@@ -1015,6 +1082,7 @@
     ["play", "daily", "discover", "explorer", "compare", "stats"].forEach(v => {
       $("view-" + v).hidden = v !== name;
     });
+    if (name === "play" && !$("round-stage").hidden) resumeTimer();
     if (name === "discover" && !currentDiscover) showRandomLanguage();
     if (name === "explorer") renderExplorer();
     if (name === "stats") renderStats();
@@ -1098,6 +1166,7 @@
     renderCompare();
   };
   $("reset-progress-btn").onclick = () => {
+    if (!window.confirm("Reset all Syntax42 XP, streaks, achievements, and leaderboard entries?")) return;
     state = defaultState();
     applyTheme();
     updateHud();
