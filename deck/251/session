@@ -1,2 +1,51 @@
 julia> 6 * 7
 42
+
+julia> fib(n) = n <= 1 ? n : fib(n - 1) + fib(n - 2);
+
+julia> [fib(i) for i in 0:6]
+7-element Vector{Int64}:
+ 0
+ 1
+ 1
+ 2
+ 3
+ 5
+ 8
+
+julia> isprime(n) = n >= 2 && all(n % d != 0 for d in 2:isqrt(n));
+
+julia> isprime(17)
+true
+
+julia> reverse("syntax")
+"xatnys"
+
+julia> s = "racecar"; s == reverse(s)
+true
+
+julia> factorial(6)
+720
+
+julia> parse(Int, "101010", base=2)
+42
+
+julia> sort([5, 1, 4, 2, 8])
+5-element Vector{Int64}:
+ 1
+ 2
+ 4
+ 5
+ 8
+
+julia> gcd(42, 18)
+6
+
+julia> extrema([9, 2, 7, 4])
+(2, 9)
+
+julia> iseven(42) ? "even" : "odd"
+"even"
+
+julia> (100 * 9 / 5 + 32, (212 - 32) * 5 / 9)
+(212.0, 100.0)
