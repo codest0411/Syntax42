@@ -1,1 +1,50 @@
+module syntax42
+
+function fib(n: Int): Int =
+  if (n <= 1) n else fib(n - 1) + fib(n - 2)
+
+function isPrime(n: Int): Boolean =
+  if (n < 2) false
+  else IntSeq(2, n - 1).every((d) -> d * d > n || n % d != 0)
+
+function reverseStr(s: String): String =
+  s.reverse()
+
+function isPalindrome(s: String): Boolean =
+  s == s.reverse()
+
+function factorial(n: Int): Int =
+  if (n <= 1) 1 else n * factorial(n - 1)
+
+function binToDec(b: String): Int =
+  b.chars.fold(0, (acc, ch) -> acc * 2 + (if (ch == "1") 1 else 0))
+
+function gcd(a: Int, b: Int): Int =
+  if (b == 0) a else gcd(b, a % b)
+
+function guessCheck(g: Int, target: Int): String =
+  if (g < target) "higher" else if (g > target) "lower" else "correct"
+
+function cToF(c: Float): Float = c * 9.0 / 5.0 + 32.0
+function fToC(f: Float): Float = (f - 32.0) * 5.0 / 9.0
+function evenOrOdd(n: Int): String = if (n % 2 == 0) "even" else "odd"
+
+function calc(a: Float, b: Float, op: String): Float =
+  if (op == "+") a + b else if (op == "-") a - b else if (op == "*") a * b else a / b
+
+nums: Listing<Int> = new { 9; 2; 7; 4; 1 }
 score: Int = 6 * 7
+fib10: Int = fib(10)
+prime29: Boolean = isPrime(29)
+palindromeRadar: Boolean = isPalindrome("radar")
+fact6: Int = factorial(6)
+reversed: String = reverseStr("pkl42")
+bin42: Int = binToDec("101010")
+sortedNums: Listing<Int> = nums.toList().sort().toListing()
+gcd48_18: Int = gcd(48, 18)
+guessResult: String = guessCheck(40, score)
+minVal: Int = nums.toList().min()
+maxVal: Int = nums.toList().max()
+tempF: Float = cToF(100.0)
+parity: String = evenOrOdd(score)
+calcProduct: Float = calc(21.0, 2.0, "*")
