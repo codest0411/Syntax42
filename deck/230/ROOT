@@ -1,2 +1,11 @@
-session Score = HOL +
-  theories Game
+chapter Syntax42
+
+session Syntax42 = HOL +
+  description "Formal verification of core Syntax42 algorithmic challenges."
+  options [timeout = 300, document = pdf, document_output = "output"]
+  directories
+    "theories"
+  theories
+    Score
+  document_files
+    "root.tex"
