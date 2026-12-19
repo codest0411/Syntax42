@@ -275,6 +275,7 @@
 
   const defaultState = () => ({
     theme: "dark",
+    sound: true,
     xp: 0,
     streak: 0,
     bestStreak: 0,
@@ -309,6 +310,123 @@
 
   let state = loadState();
   const $ = id => document.getElementById(id);
+
+  // Web Audio Synth SFX (zero external assets)
+  let audioCtx = null;
+  function playSfx(kind) {
+    if (!state.sound) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const notes = kind === "good"
+        ? [[523.25, 0, 0.09], [659.25, 0.07, 0.11], [783.99, 0.14, 0.16]]
+        : kind === "bad"
+          ? [[240, 0, 0.12], [180, 0.1, 0.18]]
+          : kind === "win"
+            ? [[523.25, 0, 0.09], [659.25, 0.08, 0.09], [783.99, 0.16, 0.1], [1046.5, 0.24, 0.22]]
+            : [[440, 0, 0.04]];
+      notes.forEach(([freq, offset, dur]) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = kind === "bad" ? "sawtooth" : "triangle";
+        osc.frequency.setValueAtTime(freq, now + offset);
+        gain.gain.setValueAtTime(0.06, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + dur + 0.02);
+      });
+    } catch {
+      // Ignore audio errors
+    }
+  }
+
+  // Confetti particle engine
+  const particles = [];
+  let fxAnimating = false;
+  function burstConfetti(count, originX, originY) {
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const canvas = $("fx-canvas");
+    if (!canvas || !canvas.getContext) return;
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const colors = ["#00f5d4", "#ffb703", "#ff4d6d", "#06d6a0", "#c77dff"];
+    const cx = originX ?? canvas.width / 2;
+    const cy = originY ?? canvas.height * 0.35;
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 2.5 + Math.random() * 6.5;
+      particles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 3.2,
+        size: 4 + Math.random() * 5,
+        color: colors[i % colors.length],
+        life: 1,
+        decay: 0.016 + Math.random() * 0.016
+      });
+    }
+    if (!fxAnimating) {
+      fxAnimating = true;
+      const ctx = canvas.getContext("2d");
+      const tick = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.18;
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = p.life;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size * 0.7);
+        }
+        ctx.globalAlpha = 1;
+        if (particles.length) requestAnimationFrame(tick);
+        else fxAnimating = false;
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+
+  function spawnXpFloater(el, text) {
+    const floater = document.createElement("div");
+    floater.className = "xp-floater";
+    floater.textContent = text;
+    const rect = el ? el.getBoundingClientRect() : { left: window.innerWidth / 2, top: 200, width: 0 };
+    floater.style.left = rect.left + rect.width / 2 + "px";
+    floater.style.top = rect.top + "px";
+    document.body.appendChild(floater);
+    setTimeout(() => floater.remove(), 1150);
+  }
+
+  function showToast(msg) {
+    const stack = $("toast-stack");
+    if (!stack) return;
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.textContent = msg;
+    stack.appendChild(toast);
+    setTimeout(() => toast.remove(), 3400);
+  }
+
+  function popPill(id) {
+    const el = $(id);
+    if (!el) return;
+    el.classList.remove("pop");
+    void el.offsetWidth;
+    el.classList.add("pop");
+    setTimeout(() => el.classList.remove("pop"), 320);
+  }
 
   function shuffle(arr, rng = Math.random) {
     const out = arr.slice();
@@ -398,6 +516,9 @@
   function applyTheme() {
     document.documentElement.setAttribute("data-theme", state.theme);
     $("theme-toggle").textContent = state.theme === "dark" ? "Light Mode" : "Dark Mode";
+    if ($("sound-toggle")) {
+      $("sound-toggle").textContent = state.sound ? "SFX: On" : "SFX: Off";
+    }
   }
 
   function updateHud() {
@@ -406,9 +527,14 @@
     $("hud-level").textContent = level;
     $("hud-streak").textContent = state.streak;
     $("hud-daily").textContent = state.dailyStreak;
+    if ($("streak-pill")) {
+      $("streak-pill").classList.toggle("pill-hot", state.streak >= 3);
+    }
     ACHIEVEMENTS.forEach(a => {
       if (!state.unlocked.includes(a.id) && a.check(state)) {
         state.unlocked.push(a.id);
+        showToast("Achievement Unlocked: " + a.name);
+        burstConfetti(36);
       }
     });
     saveState();
@@ -457,6 +583,7 @@
       return;
     }
     $("timer-wrap").hidden = false;
+    $("timer-wrap").classList.remove("urgent");
     timeLeft = limit;
     $("timer-label").textContent = timeLeft + "s";
     $("timer-bar").style.width = "100%";
@@ -464,6 +591,9 @@
       timeLeft -= 1;
       $("timer-label").textContent = Math.max(0, timeLeft) + "s";
       $("timer-bar").style.width = Math.max(0, (timeLeft / timeMax) * 100) + "%";
+      if (timeLeft <= 5 && timeLeft > 0) {
+        $("timer-wrap").classList.add("urgent");
+      }
       if (timeLeft <= 0) {
         stopTimer();
         handleTimeout();
@@ -595,6 +725,7 @@
     roundResults.push(ok);
     state.totalAnswered += 1;
 
+    let gainedXp = 0;
     if (ok) {
       roundScore += 1;
       state.totalCorrect += 1;
@@ -603,9 +734,17 @@
       state.modeCorrect[q.mode] = (state.modeCorrect[q.mode] || 0) + 1;
       const diffMult = roundDiff === "expert" ? 20 : roundDiff === "intermediate" ? 15 : 10;
       const timeBonus = timeMax > 0 ? Math.round((timeLeft / timeMax) * 10) : 0;
-      state.xp += diffMult + timeBonus + Math.min(state.streak * 2, 20);
+      gainedXp = diffMult + timeBonus + Math.min(state.streak * 2, 20);
+      state.xp += gainedXp;
+      playSfx("good");
+      popPill("xp-pill");
+      popPill("streak-pill");
+      const rect = clickedBtn ? clickedBtn.getBoundingClientRect() : null;
+      burstConfetti(22, rect ? rect.left + rect.width / 2 : undefined, rect ? rect.top + 16 : undefined);
+      spawnXpFloater(clickedBtn, "+" + gainedXp + " XP" + (state.streak >= 3 ? " · " + state.streak + "x" : ""));
     } else {
       state.streak = 0;
+      playSfx("bad");
     }
 
     [...$("choices-grid").children].forEach((btn, i) => {
@@ -640,6 +779,10 @@
 
     if (roundScore === total && total >= 10) {
       state.perfectRounds += 1;
+    }
+    if (roundScore >= Math.ceil(total * 0.7)) {
+      playSfx("win");
+      burstConfetti(70);
     }
     if (isDailyRound && state.lastDailyDate !== todayKey()) {
       state.dailyCompleted += 1;
@@ -716,7 +859,7 @@
       left.className = "lang-name";
       const dot = document.createElement("span");
       dot.className = "swatch";
-      dot.style.background = c[2] || "#7c8cff";
+      dot.style.background = c[2] || "#00f5d4";
       left.append(dot, document.createTextNode(c[0]));
 
       const right = document.createElement("span");
@@ -866,8 +1009,17 @@
   $("theme-toggle").onclick = () => {
     state.theme = state.theme === "dark" ? "light" : "dark";
     applyTheme();
+    playSfx("click");
     saveState();
   };
+  if ($("sound-toggle")) {
+    $("sound-toggle").onclick = () => {
+      state.sound = !state.sound;
+      applyTheme();
+      if (state.sound) playSfx("click");
+      saveState();
+    };
+  }
   $("new-round-btn").onclick = () => generateRound({
     mode: $("mode-select").value,
     diff: $("diff-select").value
