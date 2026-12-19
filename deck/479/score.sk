@@ -1,3 +1,85 @@
-command /score:
+options:
+    secret: 42
+
+function s42_fib(n: number) :: numbers:
+    set {_a} to 0
+    set {_b} to 1
+    loop {_n} times:
+        add {_a} to {_seq::*}
+        set {_next} to {_a} + {_b}
+        set {_a} to {_b}
+        set {_b} to {_next}
+    return {_seq::*}
+
+function s42_is_prime(n: number) :: boolean:
+    if {_n} < 2:
+        return false
+    set {_d} to 2
+    while {_d} * {_d} <= {_n}:
+        if mod({_n}, {_d}) = 0:
+            return false
+        add 1 to {_d}
+    return true
+
+function s42_reverse(s: text) :: text:
+    set {_chars::*} to {_s} split at ""
+    set {_out} to ""
+    loop reversed {_chars::*}:
+        set {_out} to "%{_out}%%loop-value%"
+    return {_out}
+
+function s42_factorial(n: number) :: number:
+    set {_acc} to 1
+    loop {_n} times:
+        set {_acc} to {_acc} * loop-number
+    return {_acc}
+
+function s42_bin_to_dec(bits: text) :: number:
+    set {_acc} to 0
+    loop ({_bits} split at ""):
+        if loop-value is not "":
+            set {_acc} to {_acc} * 2
+            if loop-value is "1":
+                add 1 to {_acc}
+    return {_acc}
+
+function s42_gcd(a: number, b: number) :: number:
+    while {_b} != 0:
+        set {_t} to mod({_a}, {_b})
+        set {_a} to {_b}
+        set {_b} to {_t}
+    return {_a}
+
+function s42_guess(g: number, s: number) :: text:
+    if {_g} < {_s}:
+        return "higher"
+    else if {_g} > {_s}:
+        return "lower"
+    return "correct"
+
+function s42_calc(a: number, op: text, b: number) :: number:
+    if {_op} is "+":
+        return {_a} + {_b}
+    else if {_op} is "-":
+        return {_a} - {_b}
+    else if {_op} is "*":
+        return {_a} * {_b}
+    else if {_op} is "/":
+        if {_b} != 0:
+            return {_a} / {_b}
+    return 0
+
+command /syntax42:
     trigger:
-        send "42" to player
+        set {_score} to 6 * 7
+        set {_fib::*} to s42_fib(8)
+        set {_prime} to s42_is_prime(29)
+        set {_pal} to true if "racecar" is s42_reverse("racecar") else false
+        set {_fact} to s42_factorial(6)
+        set {_dec} to s42_bin_to_dec("101010")
+        set {_gcd} to s42_gcd(42, 30)
+        set {_hint} to s42_guess(35, {@secret})
+        set {_tempF} to 100 * 9 / 5 + 32
+        set {_parity} to "even" if mod({_score}, 2) = 0 else "odd"
+        set {_calc} to s42_calc(84, "/", 2)
+        send "score=%{_score}% prime=%{_prime}% pal=%{_pal}% fact=%{_fact}% dec=%{_dec}% gcd=%{_gcd}% hint=%{_hint}% f=%{_tempF}% parity=%{_parity}% calc=%{_calc}%" to player

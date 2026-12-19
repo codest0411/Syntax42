@@ -1,1 +1,98 @@
-fun score(): Int { 6 * 7 }
+fun score(): Int {
+  6 * 7
+}
+
+fun fibonacci(n: Int): Vector<Int> {
+  seq = mutable Vector[];
+  a = 0;
+  b = 1;
+  for (_ in Range(0, n)) {
+    seq.push(a);
+    next = a + b;
+    !a = b;
+    !b = next;
+  };
+  freeze(seq)
+}
+
+fun isPrime(n: Int): Bool {
+  if (n < 2) return false;
+  d = 2;
+  while (d * d <= n) {
+    if (n % d == 0) return false;
+    !d = d + 1;
+  };
+  true
+}
+
+fun reverseStr(s: String): String {
+  chars = s.chars();
+  chars.reverse();
+  String::fromChars(chars.toArray())
+}
+
+fun isPalindrome(s: String): Bool {
+  clean = s.lowercase();
+  clean == reverseStr(clean)
+}
+
+fun factorial(n: Int): Int {
+  acc = 1;
+  for (i in Range(2, n + 1)) !acc = acc * i;
+  acc
+}
+
+fun binToDec(bits: String): Int {
+  acc = 0;
+  for (c in bits) !acc = acc * 2 + (if (c == '1') 1 else 0);
+  acc
+}
+
+fun sortNums(xs: Vector<Int>): Vector<Int> {
+  xs.sorted()
+}
+
+fun gcd(a0: Int, b0: Int): Int {
+  a = a0; b = b0;
+  while (b != 0) { t = a % b; !a = b; !b = t; };
+  a
+}
+
+fun guessCheck(guess: Int, secret: Int): String {
+  if (guess < secret) "higher" else if (guess > secret) "lower" else "correct"
+}
+
+fun minMax(xs: Vector<Int>): (Int, Int) {
+  lo = xs[0]; hi = xs[0];
+  for (x in xs) { !lo = min(lo, x); !hi = max(hi, x); };
+  (lo, hi)
+}
+
+fun charFreq(s: String): Map<Char, Int> {
+  freq = mutable Map[];
+  for (c in s) freq.set(c, freq.maybeGet(c).default(0) + 1);
+  freeze(freq)
+}
+
+fun cToF(c: Float): Float { c * 9.0 / 5.0 + 32.0 }
+fun fToC(f: Float): Float { (f - 32.0) * 5.0 / 9.0 }
+fun evenOrOdd(n: Int): String { if (n % 2 == 0) "even" else "odd" }
+
+fun calc(a: Float, op: String, b: Float): ?Float {
+  op match {
+  | "+" => Some(a + b)
+  | "-" => Some(a - b)
+  | "*" => Some(a * b)
+  | "/" => if (b == 0.0) None() else Some(a / b)
+  | _ => None()
+  }
+}
+
+fun main(): void {
+  nums = Vector[5, 1, 9, 3, 7, 2];
+  _ = (score(), fibonacci(8), isPrime(29), isPalindrome("RaceCar"), factorial(6),
+       reverseStr("syntax42"), binToDec("101010"), sortNums(nums), gcd(42, 30),
+       guessCheck(35, score()), minMax(nums), charFreq("syntax42"), cToF(100.0),
+       fToC(212.0), evenOrOdd(42), calc(84.0, "/", 2.0));
+  print_string(`score=${score()}\n`)
+}
