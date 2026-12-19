@@ -1,1 +1,56 @@
-score := 6 * 7;
+# Syntax42 & Symbolic Computation in Maple
+with(StringTools):
+
+Answer := proc() 6 * 7; end proc:
+
+Fib := proc(n::nonnegint)
+    local a, b, i;
+    a := 0; b := 1;
+    for i from 1 to n do (a, b) := (b, a + b); end do;
+    a;
+end proc:
+
+IsPrime := proc(n::integer) isprime(n); end proc:
+IsPalindrome := proc(s::string) evalb(s = Reverse(s)); end proc:
+Fact := proc(n::nonnegint) n!; end proc:
+RevStr := proc(s::string) Reverse(s); end proc:
+BinToDec := proc(b::string) convert(b, decimal, binary); end proc:
+SortList := proc(L::list) sort(L); end proc:
+GcdVal := proc(a::integer, b::integer) igcd(a, b); end proc:
+
+GuessCheck := proc(secret::integer, guess::integer)
+    if guess < secret then "higher"
+    elif guess > secret then "lower"
+    else "correct" end if;
+end proc:
+
+MinMax := proc(L::list) [min(op(L)), max(op(L))]; end proc:
+
+CharFreq := proc(s::string)
+    local tbl, c;
+    tbl := table();
+    for c in Explode(s) do
+        if assigned(tbl[c]) then tbl[c] := tbl[c] + 1 else tbl[c] := 1 end if;
+    end do;
+    eval(tbl);
+end proc:
+
+CtoF := proc(c) c * 9 / 5 + 32; end proc:
+FtoC := proc(f) (f - 32) * 5 / 9; end proc:
+IsEven := proc(n::integer) type(n, even); end proc:
+
+Calc := proc(a, b, op::string)
+    if op = "+" then a + b
+    elif op = "-" then a - b
+    elif op = "*" then a * b
+    elif op = "/" and b <> 0 then a / b
+    else undefined end if;
+end proc:
+
+# Symbolic derivative check alongside challenges
+dpoly := diff(x^3 - 7*x + 42, x);
+printf("%d %d %a %a %d %s %d %a %d %s %a %a %a %d\n",
+       Answer(), Fib(10), IsPrime(17), IsPalindrome("radar"), Fact(6),
+       RevStr("Maple"), BinToDec("101010"), SortList([9, 3, 7, 1]),
+       GcdVal(84, 30), GuessCheck(42, 40), MinMax([9, 3, 7, 1]),
+       CtoF(25), IsEven(42), Calc(6, 7, "*"));
