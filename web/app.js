@@ -293,47 +293,50 @@
     leaderboard: []
   });
 
+  function normalizeState(saved) {
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) return defaultState();
+    const parsed = Object.assign(defaultState(), saved);
+    const defaults = defaultState();
+    const numericKeys = ["xp", "streak", "bestStreak", "totalAnswered", "totalCorrect", "perfectRounds", "dailyCompleted", "dailyStreak"];
+    numericKeys.forEach(key => {
+      parsed[key] = Number.isInteger(parsed[key]) && parsed[key] >= 0 ? parsed[key] : defaults[key];
+    });
+    parsed.sound = typeof parsed.sound === "boolean" ? parsed.sound : defaults.sound;
+    parsed.lastDailyDate = typeof parsed.lastDailyDate === "string" ? parsed.lastDailyDate : "";
+    parsed.modeCorrect = parsed.modeCorrect && typeof parsed.modeCorrect === "object" && !Array.isArray(parsed.modeCorrect)
+      ? parsed.modeCorrect
+      : {};
+    parsed.modeAnswered = parsed.modeAnswered && typeof parsed.modeAnswered === "object" && !Array.isArray(parsed.modeAnswered)
+      ? parsed.modeAnswered
+      : {};
+    parsed.unlocked = Array.isArray(parsed.unlocked)
+      ? parsed.unlocked.filter(id => typeof id === "string")
+      : [];
+    parsed.leaderboard = Array.isArray(parsed.leaderboard)
+      ? parsed.leaderboard.filter(row => row && typeof row === "object")
+      : [];
+    if (parsed.theme === "dark") parsed.theme = "synthwave";
+    if (parsed.theme === "light") parsed.theme = "paper";
+    if (!THEMES.includes(parsed.theme)) parsed.theme = "synthwave";
+
+    if (parsed.lastDailyDate) {
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const yesterdayKey = yesterday.getFullYear() + "-" + String(yesterday.getMonth() + 1).padStart(2, "0") + "-" + String(yesterday.getDate()).padStart(2, "0");
+      if (parsed.lastDailyDate !== todayKey() && parsed.lastDailyDate !== yesterdayKey) {
+        parsed.dailyStreak = 0;
+      }
+    } else {
+      parsed.dailyStreak = 0;
+    }
+    return parsed;
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaultState();
-      const saved = JSON.parse(raw);
-      if (!saved || typeof saved !== "object" || Array.isArray(saved)) return defaultState();
-      const parsed = Object.assign(defaultState(), saved);
-      const defaults = defaultState();
-      const numericKeys = ["xp", "streak", "bestStreak", "totalAnswered", "totalCorrect", "perfectRounds", "dailyCompleted", "dailyStreak"];
-      numericKeys.forEach(key => {
-        parsed[key] = Number.isInteger(parsed[key]) && parsed[key] >= 0 ? parsed[key] : defaults[key];
-      });
-      parsed.sound = typeof parsed.sound === "boolean" ? parsed.sound : defaults.sound;
-      parsed.lastDailyDate = typeof parsed.lastDailyDate === "string" ? parsed.lastDailyDate : "";
-      parsed.modeCorrect = parsed.modeCorrect && typeof parsed.modeCorrect === "object" && !Array.isArray(parsed.modeCorrect)
-        ? parsed.modeCorrect
-        : {};
-      parsed.modeAnswered = parsed.modeAnswered && typeof parsed.modeAnswered === "object" && !Array.isArray(parsed.modeAnswered)
-        ? parsed.modeAnswered
-        : {};
-      parsed.unlocked = Array.isArray(parsed.unlocked)
-        ? parsed.unlocked.filter(id => typeof id === "string")
-        : [];
-      parsed.leaderboard = Array.isArray(parsed.leaderboard)
-        ? parsed.leaderboard.filter(row => row && typeof row === "object")
-        : [];
-      if (parsed.theme === "dark") parsed.theme = "synthwave";
-      if (parsed.theme === "light") parsed.theme = "paper";
-      if (!THEMES.includes(parsed.theme)) parsed.theme = "synthwave";
-
-      if (parsed.lastDailyDate) {
-        const yesterday = new Date();
-        yesterday.setDate(yesterday.getDate() - 1);
-        const yesterdayKey = yesterday.getFullYear() + "-" + String(yesterday.getMonth() + 1).padStart(2, "0") + "-" + String(yesterday.getDate()).padStart(2, "0");
-        if (parsed.lastDailyDate !== todayKey() && parsed.lastDailyDate !== yesterdayKey) {
-          parsed.dailyStreak = 0;
-        }
-      } else {
-        parsed.dailyStreak = 0;
-      }
-      return parsed;
+      return normalizeState(JSON.parse(raw));
     } catch {
       return defaultState();
     }
@@ -344,6 +347,41 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
       // Ignore storage errors in restricted contexts
+    }
+  }
+
+  function exportProgress() {
+    const backup = {
+      format: "syntax42-progress",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      state
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "syntax42-progress-" + todayKey() + ".json";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function importProgress(file) {
+    try {
+      if (file.size > 1024 * 1024) throw new Error("Backup file is too large.");
+      const backup = JSON.parse(await file.text());
+      if (!backup || backup.format !== "syntax42-progress" || backup.version !== 1 ||
+          !backup.state || typeof backup.state !== "object" || Array.isArray(backup.state)) {
+        throw new Error("This is not a supported Syntax42 progress backup.");
+      }
+      if (!window.confirm("Import this backup and replace the progress saved in this browser?")) return;
+      state = normalizeState(backup.state);
+      saveState();
+      window.location.reload();
+    } catch (error) {
+      window.alert(error.message || "Could not read the selected progress backup.");
     }
   }
 
@@ -1256,6 +1294,13 @@
     updateHud();
     renderStats();
     renderDaily();
+  };
+  $("export-progress-btn").onclick = exportProgress;
+  $("import-progress-btn").onclick = () => $("import-progress-file").click();
+  $("import-progress-file").onchange = async event => {
+    const [file] = event.target.files || [];
+    if (file) await importProgress(file);
+    event.target.value = "";
   };
 
   document.addEventListener("visibilitychange", () => {
