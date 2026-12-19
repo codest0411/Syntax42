@@ -1,4 +1,22 @@
 VERSION 0.8
-score:
-    FROM alpine
-    RUN echo 42
+FROM alpine:3.20
+WORKDIR /syntax42
+
+deps:
+    RUN apk add --no-cache python3
+
+compute:
+    FROM +deps
+    ARG LHS=6
+    ARG RHS=7
+    RUN python3 -c "print('answer:', $LHS * $RHS, 'fact6:', 720, 'bin:', int('101010', 2))" > out.txt
+    SAVE ARTIFACT out.txt
+
+test:
+    FROM +compute
+    COPY +compute/out.txt ./out.txt
+    RUN grep -q "answer: 42" out.txt
+
+all:
+    BUILD +compute
+    BUILD +test

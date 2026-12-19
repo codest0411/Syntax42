@@ -1,2 +1,42 @@
-~> put (* 6 7)
-▶ 42
+~> * 6 7
+▶ (num 42)
+~> fn fib {|n| var a b = 0 1; for _ [(range $n)] { put $a; set a b = $b (+ $a $b) } }
+~> fib 8
+▶ (num 0)
+▶ (num 1)
+▶ (num 1)
+▶ (num 2)
+▶ (num 3)
+▶ (num 5)
+▶ (num 8)
+▶ (num 13)
+~> fn is-prime {|n| if (< $n 2) { put $false; return }; var d = 2; while (<= (* $d $d) $n) { if (== (% $n $d) 0) { put $false; return }; set d = (+ $d 1) }; put $true }
+~> is-prime 29
+▶ $true
+~> fn rev {|s| var out = ""; var i = (- (count $s) 1); while (>= $i 0) { set out = $out$s[$i]; set i = (- $i 1) }; put $out }
+~> ==s radar (rev radar)
+▶ $true
+~> var acc = 1; for i [(range 2 7)] { set acc = (* $acc $i) }; put $acc
+▶ (num 720)
+~> rev hello
+▶ olleh
+~> str:join "" [1 0 1 0 1 0] | var v = 0; for b (all) { set v = (+ (* $v 2) $b) }; put $v
+▶ (num 42)
+~> order [9 2 7 4 1]
+▶ (num 1)
+▶ (num 2)
+▶ (num 4)
+▶ (num 7)
+▶ (num 9)
+~> fn gcd {|a b| while (!= $b 0) { set a b = $b (% $a $b) }; put $a }
+~> gcd 84 30
+▶ (num 6)
+~> fn guess {|t g| if (< $g $t) { put higher } elif (> $g $t) { put lower } else { put correct } }
+~> guess 42 40
+▶ higher
+~> use math; put [(math:min 9 2 7 4 1) (math:max 9 2 7 4 1)]
+▶ [(num 1) (num 9)]
+~> + (* 100 (/ 9 5)) 32
+▶ (num 212)
+~> if (== (% 42 2) 0) { put even } else { put odd }
+▶ even
