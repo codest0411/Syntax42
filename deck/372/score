@@ -1,2 +1,63 @@
 #!/sbin/openrc-run
-description="Score service"
+
+name="syntax42"
+description="Syntax42 diagnostic verification service"
+command="/bin/sh"
+command_args="-c 'echo 42'"
+
+answer() { echo $((6 * 7)); }
+
+fib() {
+    local n=$1 a=0 b=1 i=0 t
+    while [ "$i" -lt "$n" ]; do
+        t=$((a + b)); a=$b; b=$t; i=$((i + 1))
+    done
+    echo "$a"
+}
+
+is_prime() {
+    local n=$1 d=2
+    [ "$n" -lt 2 ] && return 1
+    while [ $((d * d)) -le "$n" ]; do
+        [ $((n % d)) -eq 0 ] && return 1
+        d=$((d + 1))
+    done
+    return 0
+}
+
+factorial() {
+    local n=$1 r=1 i=2
+    while [ "$i" -le "$n" ]; do r=$((r * i)); i=$((i + 1)); done
+    echo "$r"
+}
+
+gcd() {
+    local a=$1 b=$2 t
+    while [ "$b" -ne 0 ]; do t=$((a % b)); a=$b; b=$t; done
+    echo "$a"
+}
+
+guess_check() {
+    if [ "$2" -lt "$1" ]; then echo "higher"
+    elif [ "$2" -gt "$1" ]; then echo "lower"
+    else echo "correct"; fi
+}
+
+is_even() { [ $(( $1 % 2 )) -eq 0 ]; }
+
+depend() {
+    need localmount
+}
+
+start() {
+    ebegin "Starting ${name}"
+    einfo "42=$(answer) fib10=$(fib 10) fact6=$(factorial 6) gcd=$(gcd 84 30) guess=$(guess_check 42 40)"
+    is_prime 17 && einfo "17 is prime"
+    is_even 42 && einfo "42 is even"
+    eend 0
+}
+
+stop() {
+    ebegin "Stopping ${name}"
+    eend 0
+}
