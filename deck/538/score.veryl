@@ -1,1 +1,62 @@
-const SCORE: u32 = 42;
+module Syntax42 (
+    a     : input  logic<32>,
+    b     : input  logic<32>,
+    secret: input  logic<32>,
+    guess : input  logic<32>,
+    op    : input  logic<2>,
+    result: output logic<32>,
+    hint  : output logic<2>,
+    is_even: output logic,
+) {
+    const SCORE: u32 = 6 * 7;
+
+    function fib (n: input u32) -> u32 {
+        var x: u32 = 0;
+        var y: u32 = 1;
+        var t: u32 = 0;
+        if n == 0 { return 0; }
+        for _i: u32 in 2..=n {
+            t = x + y;
+            x = y;
+            y = t;
+        }
+        return y;
+    }
+
+    function factorial (n: input u32) -> u32 {
+        var acc: u32 = 1;
+        for i: u32 in 2..=n {
+            acc = acc * i;
+        }
+        return acc;
+    }
+
+    function c_to_f (c: input u32) -> u32 {
+        return (c * 9) / 5 + 32;
+    }
+
+    function min_val (x: input u32, y: input u32) -> u32 {
+        return if x < y ? x : y;
+    }
+
+    function max_val (x: input u32, y: input u32) -> u32 {
+        return if x > y ? x : y;
+    }
+
+    always_comb {
+        case op {
+            2'b00: result = a + b;
+            2'b01: result = a - b;
+            2'b10: result = a * b;
+            2'b11: result = if b != 0 ? a / b : 32'd0;
+        }
+        is_even = (a[0] == 1'b0);
+        if guess < secret {
+            hint = 2'd1;
+        } else if guess > secret {
+            hint = 2'd2;
+        } else {
+            hint = 2'd0;
+        }
+    }
+}
