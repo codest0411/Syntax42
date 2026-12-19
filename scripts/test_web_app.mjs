@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+
+const root = path.resolve(import.meta.dirname, "..");
+
+const dataCode = fs.readFileSync(path.join(root, "web", "data.js"), "utf8");
+const sandbox = { window: {} };
+vm.runInNewContext(dataCode, sandbox);
+
+const cards = sandbox.window.SYNTAX42_CARDS;
+assert.ok(Array.isArray(cards) && cards.length > 0, "SYNTAX42_CARDS should be non-empty array");
+
+const names = new Set();
+for (const entry of cards) {
+  assert.ok(Array.isArray(entry) && entry.length >= 5, "Each card must have at least 5 fields");
+  const [name, relPath, color, exts, code] = entry;
+  assert.ok(name && !names.has(name), `Duplicate or empty language name: ${name}`);
+  names.add(name);
+  assert.ok(relPath.startsWith("deck/"), `Unexpected path: ${relPath}`);
+  assert.ok(/^#[0-9A-Fa-f]{3,8}$/.test(color) || color === "", `Invalid color for ${name}: ${color}`);
+  assert.ok(Array.isArray(exts), `Extensions must be an array for ${name}`);
+  assert.ok(typeof code === "string" && code.trim().length > 0, `Empty source code for ${name}`);
+}
+
+const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
+assert.ok(indexHtml.includes("window.SYNTAX42_CARDS ="), "index.html must embed card data");
+assert.ok(indexHtml.includes("Guess the Language"), "index.html must include game modes");
+assert.ok(indexHtml.includes("localStorage"), "index.html must include localStorage persistence");
+
+const gameHtml = fs.readFileSync(path.join(root, "game.html"), "utf8");
+assert.ok(gameHtml.includes("web/styles.css"), "game.html must link web/styles.css");
+assert.ok(gameHtml.includes("web/app.js"), "game.html must link web/app.js");
+
+console.log(`Web app tests passed for ${cards.length} languages.`);
